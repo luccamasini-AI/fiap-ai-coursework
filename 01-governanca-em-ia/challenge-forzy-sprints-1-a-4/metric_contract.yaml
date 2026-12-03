@@ -1,0 +1,243 @@
+# ==============================================================================
+# FORZY TWIN ENGINE - CONTRATO DE MÉTRICAS E GOVERNANÇA OPERACIONAL (FASE 7)
+# Princípios 7 e 12 do Manifesto DataOps: Configuração como Código (CaC)
+# ==============================================================================
+
+apiVersion: governance.forzy.io/v2
+kind: MetricContract
+metadata:
+  contract_id: MC-MOT-EX-01
+  name: forzy-exhaust-motor-telemetry-contract
+  version: "2.1.0"
+  status: ACTIVE
+  created_at: "2026-03-15T10:00:00-03:00"
+  updated_at: "2026-11-04T17:30:00-03:00"
+  domain: industrial-digital-twin
+  plant_location: "Planta Principal - Setor Sul"
+  target_asset:
+    tag: "MOT-EX-01"
+    description: "Motor de Exaustão Trifásico WEG W22"
+    edge_gateway: "GTW-02"
+    ocr_ingestion_model: "Forzy_OCR_v1.4"
+    predictive_ml_model: "Forzy_VibNet_v2.1"
+    rag_assistant_version: "Forzy_RAG_Engine_v1.2"
+    knowledge_base_version: "KB_WEG_Manuals_2026.11"
+
+ownership:
+  squad: "Grupo Big 5 - Squad DevData Forzy"
+  data_product_owner:
+    name: "Lucca Phelipe Masini"
+    rm: "564121"
+    role: "Accountable (A) por comunicação de Error Budget e priorização"
+  data_engineer:
+    name: "Luiz Henrique Poss"
+    rm: "562177"
+    role: "Responsible (R) pelo Pipeline Medallion e ingestão Edge GTW-02"
+  data_scientist:
+    name: "Igor Paixão Sarak"
+    rm: "563726"
+    role: "Responsible (R) pela calibração de Baseline, ML e indexação RAG"
+  quality_engineer:
+    name: "Bernardo Braga Perobeli"
+    rm: "562468"
+    role: "Responsible (R) pelos Quality Gates, Golden Dataset e Linter Semântico"
+  devdata_coach:
+    name: "Felipe Stefani Honorato"
+    rm: "563380"
+    role: "Responsible (R) por observabilidade, CI/CD, ritos blameless e documentação viva"
+
+# ------------------------------------------------------------------------------
+# 1. DEFINIÇÃO DE LIMIARES FÍSICOS (THRESHOLDS - NORMA ISO 10816)
+# ------------------------------------------------------------------------------
+metrics:
+  - name: vibration_rms
+    display_name: "Vibração Mecânica (Velocidade RMS)"
+    unit: "mm/s"
+    norm_reference: "ISO 10816-3 / Datasheet WEG W22 Seção 4.2"
+    debounce_window_seconds: 180 # 3 minutos contínuos para evitar falsos positivos
+    baseline_mode: "DYNAMIC_PER_ASSET" # Mitigação de Legacy Bias (Sprint 2)
+    thresholds:
+      normal:
+        max: 2.8
+        ui_color: "GREEN"
+        autonomous_action: "NONE"
+      warning:
+        min: 2.8
+        max: 4.5
+        ui_color: "YELLOW"
+        autonomous_action: "SUGGEST_INSPECTION_15_DAYS"
+      critical:
+        min: 4.5
+        ui_color: "RED"
+        autonomous_action: "UPDATE_TWIN_STATUS_AND_OPEN_URGENT_WORK_ORDER_VIA_RPA"
+
+  - name: frame_temperature
+    display_name: "Temperatura da Carcaça"
+    unit: "celsius"
+    norm_reference: "Datasheet WEG Classe de Isolamento F"
+    debounce_window_seconds: 180
+    thresholds:
+      normal:
+        max: 75.0
+        ui_color: "GREEN"
+        autonomous_action: "NONE"
+      warning:
+        min: 75.0
+        max: 90.0
+        ui_color: "YELLOW"
+        autonomous_action: "ALERT_VENTILATION_OVERLOAD"
+      critical:
+        min: 90.0
+        ui_color: "RED"
+        autonomous_action: "EMIT_INSULATION_BURN_ALERT_AND_SUGGEST_ELECTRICAL_CUTOFF"
+
+  - name: bearing_acceleration
+    display_name: "Aceleração de Rolamento (Pico/RMS)"
+    unit: "g"
+    norm_reference: "Manual Técnico de Rolamentos SKF/WEG"
+    debounce_window_seconds: 180
+    thresholds:
+      normal:
+        max: 0.5
+        ui_color: "GREEN"
+        autonomous_action: "NONE"
+      critical:
+        min: 1.0
+        ui_color: "RED"
+        autonomous_action: "DIAGNOSE_HIGH_FREQ_BEARING_FATIGUE_AND_TRIGGER_RPA_OS"
+
+# ------------------------------------------------------------------------------
+# 2. REGRAS DE CIRCUIT BREAKER E TRANSIÇÃO PARA HANDOFF HUMANO (HITL)
+# ------------------------------------------------------------------------------
+circuit_breaker:
+  enabled: true
+  fallback_state: "TACIT_ANALYSIS_REQUIRED"
+  ui_indicator: "YELLOW_BREAKER_ALERT"
+  triggers:
+    - id: CB-01
+      name: "thermodynamic_spike"
+      description: "Variação fisicamente impossível (ex: salto > 40°C em <= 2 segundos)"
+      condition: "abs(delta_temp) > 40.0 AND delta_time_seconds <= 2"
+      classification: "TELEMETRY_SENSOR_FAULT"
+      block_rpa_work_order: true
+
+    - id: CB-02
+      name: "low_predictive_confidence"
+      description: "Queda na confiança do modelo preditivo ou OCR abaixo do limiar seguro"
+      condition: "model_confidence_score < 0.80"
+      classification: "INCOMPLETE_DATA_UNCERTAINTY"
+      block_rpa_work_order: true
+
+    - id: CB-03
+      name: "sensory_network_divergence"
+      description: "Vibração crítica (> 4.5 mm/s) com corrente elétrica e temperatura estritamente basais"
+      condition: "vibration_rms > 4.5 AND delta_current_amps == 0 AND frame_temperature < 65.0"
+      classification: "CROSS_SENSOR_CONTRADICTION"
+      block_rpa_work_order: true
+
+    - id: CB-04
+      name: "zero_value_flatline"
+      description: "Leitura abaixo do piso térmico (<= 5.0 °C), constante sem variação decimal por 60 segundos ou NaN (Lição do Postmortem Sprint 4)"
+      condition: "(frame_temperature <= 5.0) OR (constant_reading_no_decimal_variation FOR 60s) OR (is_nan(vibration_rms) FOR 60s)"
+      classification: "DEAD_SENSOR_OR_ADC_FAULT"
+      block_rpa_work_order: true
+
+# ------------------------------------------------------------------------------
+# 3. QUALITY GATES E ARQUITETURA MEDALLION (BRONZE -> SILVER -> GOLD)
+# ------------------------------------------------------------------------------
+medallion_quality_gates:
+  first_gate_location: "BRONZE_TO_SILVER"
+  quarantine_destination: "s3://forzy-datalake/quarantine/iot_dlq/"
+  validations:
+    - rule: "ntp_timestamp_sync_drift_ms <= 500"
+      severity: "BLOCKING"
+    - rule: "asset_tag IS NOT NULL AND REGEXP_LIKE(asset_tag, '^MOT-[A-Z]{2}-[0-9]{2}$')"
+      severity: "BLOCKING"
+    - rule: "ocr_confidence_score >= 0.80 OR human_validated == true"
+      severity: "QUARANTINE_IF_FAILED"
+    - rule: "frame_temperature BETWEEN 5.0 AND 250.0"
+      severity: "BLOCKING"
+
+# ------------------------------------------------------------------------------
+# 4. SLOs (SERVICE LEVEL OBJECTIVES) E POLÍTICA DE ERROR BUDGET
+# ------------------------------------------------------------------------------
+service_level_objectives:
+  freshness:
+    target: "p99 <= 5000ms"
+    description: "Latência máxima entre coleta no Edge GTW-02 e renderização D+0 na UI"
+  completeness:
+    target: ">= 99.5%"
+    description: "Percentual de pacotes válidos por janela de debounce (3 min) sem perda ou NaN"
+  accuracy_precision:
+    target: "false_positive_rate < 2.0%"
+    description: "Taxa máxima de alertas críticos cancelados por erro de modelo (excluindo ruído tácito externo)"
+  availability:
+    target: "99.9%"
+    error_budget_monthly_minutes: 43.2
+    freeze_policy: "Congelamento imediato de novas features ao atingir 100% do Error Budget; comunicação formal pelo DPO à Forzy em até 2h."
+
+# ------------------------------------------------------------------------------
+# 5. GOVERNANÇA DO ASSISTENTE CONVERSACIONAL (RAG)
+# ------------------------------------------------------------------------------
+rag_governance:
+  require_mandatory_citation: true
+  citation_format: "[Documento + Versão | Seção | Dado Operacional D+0]"
+  min_retrieval_similarity_score: 0.82
+  no_source_fallback: "ROUTE_TO_HUMAN_SUPERVISION"
+  rbac_backend_enforcement:
+    tecnico_operacao:
+      allowed_sources: ["manuais_manutencao_weg", "telemetria_d0_setor_sul", "historico_os_local"]
+      denied_sources: ["projecoes_financeiras_planta", "logs_auditoria_global", "configs_iam"]
+    gestor_planta:
+      allowed_sources: ["kpis_consolidados_planta", "rul_financeiro", "heatmap_alertas_taticos"]
+      denied_sources: ["configs_iam", "chaves_infraestrutura_iot"]
+    auditor_seguranca:
+      allowed_sources: ["logs_imutaveis_traceability", "historico_playback", "versoes_modelos_ml_rag"]
+      denied_sources: ["comandos_escrita_os", "edicao_thresholds"]
+    administrador_ti:
+      allowed_sources: ["telemetria_rede_gtw", "saude_webgl", "logs_seguranca_oidc", "versionamento_pipeline"]
+      denied_sources: ["relatorios_financeiros_estrategicos"]
+  audit_log_schema:
+    - trace_id
+    - user_role_pseudo
+    - timestamp_ntp
+    - retrieved_chunks
+    - llm_and_kb_version
+    - ml_model_version
+    - operator_decision
+
+# ------------------------------------------------------------------------------
+# 6. POLÍTICA DE ROLLBACK E HISTÓRICO DE MUDANÇAS (SEMVER CHANGELOG)
+# ------------------------------------------------------------------------------
+rollback_targets:
+  from_minor_2_1_0:
+    contract_version: "2.0.0"
+    predictive_ml_model: "Forzy_VibNet_v2.0"
+    knowledge_base_version: "KB_WEG_Manuals_2026.09"
+  from_major_2_0_0:
+    contract_version: "1.0.0"
+    predictive_ml_model: "Forzy_VibNet_v1.4.2"
+
+changelog:
+  - version: "2.1.0"
+    date: "2026-11-04"
+    type: "MINOR"
+    author: "Grupo Big 5 (Squad DevData)"
+    changes:
+      - "Inclusão das regras de governança e filtro RBAC para o Assistente Conversacional RAG."
+      - "Adição do gatilho CB-04 (zero_value_flatline) no Circuit Breaker após Postmortem Blameless do sensor térmico."
+      - "Formalização dos SLOs industriais, Política de Error Budget e Primeiro Quality Gate (Bronze -> Silver)."
+  - version: "2.0.0"
+    date: "2026-09-18"
+    type: "MAJOR"
+    breaking_change: true
+    author: "Grupo Big 5"
+    changes:
+      - "BREAKING CHANGE: Substituição do limiar global fixo pelo Baseline Dinâmico combinado à ISO 10816 (Vibração crítica fixada em > 4.5 mm/s com debounce de 3 minutos)."
+      - "Implementação do Circuit Breaker algorítmico (confiança < 80%) e protocolo de Handoff Humano para Informação Tácita."
+  - version: "1.0.0"
+    date: "2026-05-20"
+    type: "MAJOR"
+    author: "Grupo Big 5"
+    changes:
+      - "Estruturação inicial de RBAC (4 perfis), Cadeia D-I-C-I e metadados de ingestão OCR (Forzy_OCR_v1.4)."

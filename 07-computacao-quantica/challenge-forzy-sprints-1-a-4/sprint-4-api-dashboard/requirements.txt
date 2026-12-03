@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+streamlit
+requests
+pydantic
+pydantic-settings
+tenacity
+pandas
+httpx
+pytest

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório Final Consolidado - Forzy</title>
+    <style>
+        body {
+            background-color: #525659;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .page {
+            background-color: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 30mm 20mm 20mm 30mm;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            line-height: 1.5;
+            font-size: 12pt;
+            color: black;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .capa-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            text-align: center;
+            min-height: 247mm;
+        }
+        .capa-header, .capa-footer { font-weight: bold; }
+        .capa-middle { margin-top: auto; margin-bottom: auto; }
+        .capa-autores {
+            text-align: center;
+            margin-left: auto;
+            margin-right: auto;
+            display: inline-block;
+        }
+        h1, h2, h3, h4 { 
+            font-family: Arial, sans-serif; 
+            font-weight: bold; 
+            font-size: 12pt; 
+            margin-top: 18pt; 
+            margin-bottom: 12pt; 
+            page-break-after: avoid; 
+            break-after: avoid; 
+        }
+        h1 { text-transform: uppercase; }
+        p { 
+            text-align: justify; 
+            text-indent: 1.25cm; 
+            margin-bottom: 12pt; 
+            orphans: 3; 
+            widows: 3; 
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-bottom: 12pt; 
+            font-size: 10pt; 
+            page-break-inside: avoid; 
+            break-inside: avoid; 
+        }
+        tr, td, th { 
+            page-break-inside: avoid; 
+            break-inside: avoid; 
+        }
+        th, td { border: 1px solid black; padding: 5px; text-align: left; vertical-align: top; }
+        th { background-color: #f9f9f9; }
+        .figure-title, .figure-source { text-align: center; font-size: 10pt; text-indent: 0; margin: 0; }
+        ul, ol { margin-bottom: 12pt; padding-left: 20px; }
+        li { text-align: justify; margin-bottom: 6pt; }
+        .reference { text-align: left; text-indent: 0; }
+        
+        /* Sumário */
+        .sumario-title { text-align: center; font-weight: bold; font-size: 14pt; text-transform: uppercase; margin-bottom: 30px;}
+        .sumario-list { list-style: none; padding-left: 0; width: 100%; font-size: 12pt; }
+        .sumario-list li { 
+            margin-bottom: 10px; 
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .sumario-list li span.dots {
+            flex-grow: 1;
+            border-bottom: 1px dotted black;
+            margin: 0 10px;
+            position: relative;
+            top: -4px;
+        }
+        .sumario-indent { padding-left: 20px; font-weight: normal; }
+        .sumario-indent-2 { padding-left: 40px; font-weight: normal; font-size: 11pt; }
+        
+        .page-number {
+            position: absolute;
+            top: 20mm;
+            right: 20mm;
+            font-size: 10pt;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 0; /* Remove as margens extras do navegador */
+            }
+            body { background-color: white; padding: 0; margin: 0; }
+            .page { 
+                box-shadow: none; 
+                margin: 0; 
+                page-break-after: always; 
+                min-height: 297mm; /* Voltando para garantir a folha no tamanho exato A4 */
+                height: auto;
+            }
+            .page:last-child {
+                page-break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PÁGINA 1: CAPA -->
+    <div class="page">
+        <div class="capa-container">
+            <div class="capa-header">
+                <h1 style="font-size: 12pt;">FIAP</h1>
+                <p style="text-indent: 0; text-align: center; font-size: 12pt; text-transform: uppercase;">Curso: Tecnologia em Inteligência Artificial</p>
+            </div>
+            
+            <div class="capa-middle">
+                <h2 style="font-size: 12pt; text-transform: uppercase;">Governança em IA e Business Analytics</h2>
+                <h3 style="font-size: 12pt; text-transform: uppercase; font-weight: normal;">Relatório Final Consolidado — Plataforma Forzy (Gêmeo Digital)</h3>
+            </div>
+            
+            <div class="capa-autores">
+                <ul style="list-style: none; padding-left: 0; font-size: 12pt; text-align: center;">
+                    <li>Lucca Phelipe Masini</li>
+                    <li>Luiz Henrique Poss</li>
+                    <li>Igor Paixão Sarak</li>
+                    <li>Bernardo Braga Perobeli</li>
+                    <li>Felipe Stefani Honorato</li>
+                </ul>
+            </div>
+            
+            <div style="text-align: center; margin: 20px 0; font-size: 12pt;">
+                <strong>Link de video não listado no Youtube:</strong> <a href="https://youtu.be/4VGMpXc7ufI" target="_blank" style="color: blue; text-decoration: underline;">https://youtu.be/4VGMpXc7ufI</a>
+            </div>
+            
+            <div class="capa-footer">
+                <p style="text-indent:0; text-align:center;">SÃO PAULO<br>2026</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA 2: RESUMO -->
+    <div class="page">
+        <h1 style="text-align: center;">RESUMO</h1>
+        
+        <p>O presente relatório técnico consolidado tem por objetivo estabelecer as bases de Governança de Inteligência Artificial (IA) e Dados para a plataforma Forzy, no contexto do monitoramento preditivo de motores elétricos industriais por meio de Gêmeos Digitais. Partindo dos problemas identificados de falta de estruturação de dados, ausência de rastreabilidade e opacidade nos modelos de IA, o documento propõe uma arquitetura de governança fundamentada em três pilares: Explicabilidade (Explainability), Rastreabilidade (Traceability) e Controle de Acesso Baseado em Perfis (RBAC).</p>
+        
+        <p>Ao longo deste documento, são apresentados: a Matriz de Hierarquia e Acesso e sua aplicação prática na visibilidade espacial da planta 3D; o mapeamento da Cadeia D-I-C-I (Dado, Informação, Conhecimento e Inteligência) traduzido em critérios visuais obrigatórios na interface; o Protocolo de Rastreabilidade com os metadados para auditoria e linhagem visual de dados; e a estratégia de Mitigação de Viés para garantir a justiça (Fairness) dos modelos. Por fim, um Mockup de interface materializa a aplicação prática desses rígidos controles.</p>
+        
+        <p>Os resultados esperados são a eliminação do risco de caixa-preta, a garantia de conformidade regulatória (LGPD) e a criação de uma base de dados auditável e segura, consolidando a confiabilidade operacional do Gêmeo Digital industrial.</p>
+        
+        <p style="text-indent: 0; margin-top: 30pt;"><strong>Palavras-chave:</strong> Governança de IA. Explainability. RBAC. Traceability. Fairness. Digital Twin.</p>
+    </div>
+
+    <!-- PÁGINA 3: SUMÁRIO -->
+    <div class="page">
+        <div class="sumario-title">SUMÁRIO</div>
+        <ul class="sumario-list">
+            <li><strong>1. INTRODUÇÃO</strong> <span class="dots"></span> 4</li>
+            <li><strong>2. FUNDAMENTAÇÃO: A USER STORY DE TI</strong> <span class="dots"></span> 4</li>
+            <li><strong>3. MATRIZ DE HIERARQUIA E ACESSO (ACCOUNTABILITY)</strong> <span class="dots"></span> 5</li>
+            <li class="sumario-indent">3.1 Matriz de Visibilidade Operacional na Planta Digital <span class="dots"></span> 6</li>
+            <li><strong>4. MODELAGEM DA CADEIA D-I-C-I E EXPLICABILIDADE VISUAL</strong> <span class="dots"></span> 8</li>
+            <li class="sumario-indent">4.1 A Evolução na Cadeia D-I-C-I <span class="dots"></span> 8</li>
+            <li class="sumario-indent">4.2 Critérios Visuais: Explicabilidade na Interface <span class="dots"></span> 9</li>
+            <li><strong>5. PROTOCOLO DE RASTREABILIDADE (TRACEABILITY)</strong> <span class="dots"></span> 10</li>
+            <li class="sumario-indent">5.1 Metadados de Ingestão via Visão Computacional <span class="dots"></span> 10</li>
+            <li class="sumario-indent">5.2 Rastreabilidade de Navegação e Linhagem Visual <span class="dots"></span> 11</li>
+            <li><strong>6. MITIGAÇÃO DE VIÉS E FAIRNESS</strong> <span class="dots"></span> 13</li>
+            <li class="sumario-indent">6.1 Riscos de Viés de Representação Identificados <span class="dots"></span> 13</li>
+            <li class="sumario-indent">6.2 Estratégia de Curadoria e Mitigação <span class="dots"></span> 14</li>
+            <li><strong>7. MOCKUP DA INTERFACE GOVERNADA</strong> <span class="dots"></span> 15</li>
+            <li><strong>REFERÊNCIAS</strong> <span class="dots"></span> 16</li>
+        </ul>
+    </div>
+
+    <!-- PÁGINA 4 -->
+    <div class="page">
+        <div class="page-number">4</div>
+        <h1>1. INTRODUÇÃO</h1>
+        
+        <p>A Forzy atua viabilizando a jornada digital de ativos industriais a partir de Gêmeos Digitais (Digital Twins) e Inteligência Artificial. Neste contexto, o monitoramento e a manutenção preditiva de motores elétricos demandam mais do que precisão algorítmica; exigem uma infraestrutura sólida de Governança de IA e Governança de Dados.</p>
+        
+        <p>O presente relatório consolidado aborda as entregas fundamentais para garantir que as operações da plataforma ocorram sob os pilares de transparência, responsabilidade e segurança. O objetivo principal é remover o risco da "caixa-preta" (black-box) das inferências de IA, implementando controles de exibição baseados em perfis (RBAC — Role-Based Access Control), rastreabilidade ponta a ponta na ingestão e visualização de dados, além de mecanismos de justiça (Fairness) nos modelos de Machine Learning.</p>
+
+        <h1>2. FUNDAMENTAÇÃO: A USER STORY DE TI</h1>
+        
+        <p>A origem dos requisitos técnicos e funcionais deste relatório está ancorada na seguinte <em>User Story</em> (história de usuário), representativa da perspectiva rigorosa do time de Tecnologia da Informação da plataforma:</p>
+        
+        <p style="font-style: italic; font-weight: bold; text-align: center; margin: 20pt 0;">
+            "Eu, usuário de TI, quero um sistema de governança que me permita entender e operacionalizar acessos e dados de forma estruturada, para poder atender a requisitos regulatórios e de segurança."
+        </p>
+        
+        <p>Essa necessidade fundamenta toda a arquitetura de governança proposta. O usuário de TI — aqui representado pelo perfil de Administrador de TI — não é apenas um operador técnico; é o guardião da estrutura que viabiliza que cada um dos demais perfis acesse exatamente o que lhe compete, com total rastreabilidade de suas ações. Sem essa camada de governança, qualquer modelo de IA estará sujeito a falhas de conformidade, opacidade e riscos operacionais graves.</p>
+    </div>
+
+    <!-- PÁGINA 5 -->
+    <div class="page">
+        <div class="page-number">5</div>
+        <h1>3. MATRIZ DE HIERARQUIA E ACESSO (ACCOUNTABILITY)</h1>
+        
+        <p>O princípio de <em>Accountability</em> (Responsabilização) exige que se saiba, inequivocamente, quem acessa, quem valida e quem gerencia cada informação da plataforma. Para suportar diversos clientes com rigorosa segurança da informação, a plataforma Forzy implementa um modelo estruturado de controle de acesso.</p>
+        
+        <p>A definição de papéis (RBAC) para os quatro perfis centrais na operação industrial estabelece limites estritos, eliminando o acesso genérico e indiscriminado, o que garante que falhas de conformidade possam ser atribuídas a um perfil específico.</p>
+
+        <h2>Perfil: Técnico de Operação</h2>
+        <p><strong>Nível de Acesso:</strong> Acesso Operacional e de Campo. Acessa os dados em tempo real dos motores sob sua jurisdição (ex.: temperatura, vibração atual). Valida manutenções executadas e cadastra novos ativos por Visão Computacional.</p>
+        <p><strong>Visão na Plataforma:</strong> Visão restrita por ativo. Painéis de dados brutos e alertas de reparo imediatos.</p>
+
+        <h2>Perfil: Gestor de Planta</h2>
+        <p><strong>Nível de Acesso:</strong> Acesso Tático/Gerencial. Visão agregada da planta. Aprova ordens de serviço e consome a inteligência preditiva gerada pela IA.</p>
+        <p><strong>Visão na Plataforma:</strong> Dashboards consolidados de saúde da planta, KPIs de eficiência e impacto financeiro das falhas.</p>
+    </div>
+
+    <!-- PÁGINA 6 -->
+    <div class="page">
+        <div class="page-number">6</div>
+        
+        <h2>Perfil: Auditor de Segurança / Qualidade</h2>
+        <p><strong>Nível de Acesso:</strong> Acesso de Leitura Auditável. Focado em compliance. Não altera dados nem configurações, mas visualiza todos os logs de ações, histórico de incidentes e justificativas de alertas.</p>
+        <p><strong>Visão na Plataforma:</strong> Painel focado em Rastreabilidade (Traceability). Logs de auditoria e histórico de calibração dos modelos de IA.</p>
+
+        <h2>Perfil: Administrador de TI</h2>
+        <p><strong>Nível de Acesso:</strong> Acesso Sistêmico / Governança. Gerencia papéis e permissões de todos os demais perfis, cadastra novas plantas, audita políticas de segurança e controla as integrações de IoT e pipelines de IA.</p>
+        <p><strong>Visão na Plataforma:</strong> Infraestrutura técnica completa. Gerenciamento de acessos, saúde dos sensores IoT e versionamento dos modelos LLM/ML.</p>
+
+        <h2>3.1 Matriz de Visibilidade Operacional na Planta Digital</h2>
+        
+        <p>Aplicando o princípio de Minimização de Dados (em conformidade com a LGPD e boas práticas de Segurança da Informação), os conceitos de RBAC descritos acima são transpostos diretamente para a visualização espacial do Gêmeo Digital (Planta Baixa 3D/2D). Cada perfil visualiza apenas as camadas da planta necessárias à sua função.</p>
+    </div>
+
+    <!-- PÁGINA 7 -->
+    <div class="page">
+        <div class="page-number">7</div>
+
+        <p class="figure-title"><strong>Tabela 1: Matriz de Permissões de Exibição Espacial (Gêmeo Digital)</strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Perfil (RBAC)</th>
+                    <th>Visibilidade na Planta Baixa (Gêmeo Digital)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Técnico de Operação</strong></td>
+                    <td>Visualiza apenas a zona da planta (galpão) sob sua responsabilidade. Vê os ativos, telemetria D+0 (tempo real) e alertas imediatos. Não visualiza painéis e projeções financeiras.</td>
+                </tr>
+                <tr>
+                    <td><strong>Gestor de Planta</strong></td>
+                    <td>Visualiza a planta completa em formato de "Heatmap" (Mapa de Calor). Vê alertas táticos, vida útil projetada e prospecções de impacto financeiro por paralisação.</td>
+                </tr>
+                <tr>
+                    <td><strong>Auditor de Seg. / Qual.</strong></td>
+                    <td>Não visualiza alertas em tempo real. A planta baixa carrega obrigatoriamente em "Modo Histórico" (playback), exibindo os rastros das tags de validação de linhagem.</td>
+                </tr>
+                <tr>
+                    <td><strong>Administrador de TI</strong></td>
+                    <td>Visualiza exclusivamente a malha de infraestrutura. Vê o status de conexão dos gateways IoT (latência, ping) e a saúde de sincronização do motor gráfico 3D da planta, sem acesso a dados de negócio.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PÁGINA 8 -->
+    <div class="page">
+        <div class="page-number">8</div>
+        
+        <h1>4. MODELAGEM DA CADEIA D-I-C-I E EXPLICABILIDADE VISUAL</h1>
+        
+        <p>Para evitar que a decisão algorítmica seja uma "caixa-preta", a evolução do sinal emitido pelo motor elétrico até a recomendação final de manutenção deve ser perfeitamente transparente e explicável (<em>Explainability</em>). O usuário humano sempre deve compreender o porquê de uma recomendação da IA, garantindo confiança operacional.</p>
+        
+        <h2>4.1 A Evolução na Cadeia D-I-C-I</h2>
+        
+        <p>O fluxo estrutural baseia-se na teoria da Cadeia de Valor da Informação. <em>Nota: Os valores de vibração e modelos de equipamentos citados a seguir são dados hipotéticos, com base na norma técnica ISO 10816, servindo para fins ilustrativos desta arquitetura.</em></p>
+
+        <h3>Dado (Data)</h3>
+        <p>O sinal bruto coletado diretamente pelos sensores na borda da rede (IoT), sem qualquer processamento. Representa a matéria-prima da inteligência.</p>
+
+        <h3>Informação (Information)</h3>
+        <p>O dado bruto contextualizado pelas especificações técnicas do <em>Datasheet</em> do equipamento, extraído via modelos de linguagem (RAG/LLM) ou Visão Computacional a partir da placa do motor.</p>
+
+        <h3>Conhecimento (Knowledge)</h3>
+        <p>O cruzamento das informações atuais com o histórico de falhas da planta e os padrões aprendidos pelo modelo de IA Preditiva.</p>
+
+        <h3>Inteligência (Intelligence)</h3>
+        <p>A recomendação acionável e explicável entregue ao perfil responsável pela decisão. Este é o ponto exato onde a <em>Explainability</em> se materializa na interface para o usuário.</p>
+    </div>
+
+    <!-- PÁGINA 9 -->
+    <div class="page">
+        <div class="page-number">9</div>
+        
+        <h2>4.2 Critérios Visuais: Explicabilidade na Interface</h2>
+        
+        <p>A visualização de telemetria em um Gêmeo Digital pode gerar ambiguidades perigosas se o operador não souber distinguir com rapidez a diferença entre dados em tempo real e projeções/históricos.</p> 
+        <p>Para solucionar isso, a governança determina que qualquer representação gráfica deve vir acompanhada de explicabilidade visual imediata, através de critérios rígidos de UI (User Interface).</p>
+
+        <p class="figure-title"><strong>Tabela 2: Disclaimers Visuais e Explicabilidade de Alertas na Planta</strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Elemento Visual (Mockup)</th>
+                    <th>Contexto da Exibição</th>
+                    <th>Regra de Explicabilidade Rigorosa</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Status de Telemetria (Side Panel)</strong></td>
+                    <td>Valores numéricos exibidos nos painéis laterais da interface (ex: Vibração, Temperatura)</td>
+                    <td><strong>Disclaimer Obrigatório:</strong> O dado não pode flutuar solto. Exige tag visual "D+0: Real-Time" (Tempo Real) ou "D-1: Última Sincronização".</td>
+                </tr>
+                <tr>
+                    <td><strong>Mudança de Cor de Ativo na Planta</strong></td>
+                    <td>Ícone do motor gráfico passando do status "Verde" (Estável) para "Vermelho" (Crítico)</td>
+                    <td><strong>Justificativa de Status:</strong> A cor não muda sem contexto. Exigência absoluta de renderização de um <em>tooltip</em> explicativo (ex: <em>"Alerta: Vibração atual excede limite WEG nominal"</em>).</td>
+                </tr>
+                <tr>
+                    <td><strong>Tendência Predial (Dashboards)</strong></td>
+                    <td>Gráficos de previsão de vida útil e degradação projetados no Gêmeo Digital</td>
+                    <td><strong>Disclaimer de Precisão:</strong> O modelo deve explicitar sua taxa de incerteza (ex: <em>"Margem de erro estipulada do modelo preditivo: ± 4%"</em>).</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PÁGINA 10 -->
+    <div class="page">
+        <div class="page-number">10</div>
+        <h1>5. PROTOCOLO DE RASTREABILIDADE (TRACEABILITY) E LINHAGEM DE DADOS</h1>
+        
+        <p>A rastreabilidade (<em>Traceability</em>) garante a integridade imutável da base de dados e permite a auditoria de todo o ciclo de vida dos ativos na plataforma, prevenindo ações fantasma e assegurando a segurança jurídica e operacional da empresa.</p>
+
+        <h2>5.1 Metadados de Ingestão via Visão Computacional</h2>
+        
+        <p>O cadastro inicial das informações dos equipamentos industriais ocorre de forma automatizada por meio de extração via Visão Computacional (OCR da Placa de Identificação do Motor). Por ser um processo suscetível a alucinações algorítmicas, deve ser rigorosamente documentado para garantia de <em>Data Lineage</em> e <em>Data Quality</em>.</p>
+        
+        <p>Para tanto, o Log de Auditoria no banco de dados deve registrar, a cada novo cadastro de ativo via IA, os seguintes metadados subjacentes:</p>
+        <ul>
+            <li><strong>Identificador Único do Ativo (TAG):</strong> Código gerado para identificar o motor (ex.: MOT-EX-01), vinculando unicamente os registros históricos ao equipamento físico.</li>
+            <li><strong>Timestamp da Captura:</strong> Data e hora exatas da submissão da foto, com sincronização inquestionável via protocolo NTP (<em>Network Time Protocol</em>).</li>
+            <li><strong>Responsável pela Submissão (Accountability):</strong> Identificador (ID) e nome do Técnico logado no momento da captura. Nenhum dado entra na plataforma de fonte anônima.</li>
+            <li><strong>Versão do Algoritmo:</strong> Registro da versão da rede neural responsável pela inferência (ex.: Forzy_OCR_v1.4). Crítico para auditoria retroativa.</li>
+            <li><strong>Taxa de Confiança (Confidence Score):</strong> Percentual de certeza matemática do modelo na leitura da placa (ex.: 95%). Registros inferiores a 80% vão para quarentena.</li>
+        </ul>
+    </div>
+
+    <!-- PÁGINA 11 -->
+    <div class="page">
+        <div class="page-number">11</div>
+        
+        <h2>5.2 Rastreabilidade de Navegação e Linhagem Visual</h2>
+        
+        <p>Além da ingestão, a própria movimentação ou alteração de ativos dentro da representação espacial do Gêmeo Digital exige rastreabilidade estruturada. Para evitar fraudes operacionais, toda associação de uma TAG a um motor 3D ou sua movimentação na planta baixa dispara logs imutáveis.</p>
+
+        <p class="figure-title"><strong>Tabela 3: Dicionário de Metadados de Auditoria de Localização Espacial</strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Campo Técnico</th>
+                    <th>Descrição do Metadado para Auditoria</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><code>event_id</code></td><td>UUID único da ação de movimentação na planta baixa.</td></tr>
+                <tr><td><code>user_id</code></td><td>Identificador do usuário logado que executou a ação.</td></tr>
+                <tr><td><code>timestamp_ntp</code></td><td>Data/Hora da movimentação sincronizada via NTP.</td></tr>
+                <tr><td><code>map_version_id</code></td><td>Versão estrutural do arquivo CAD/Planta base utilizada.</td></tr>
+                <tr><td><code>geo_coordinates</code></td><td>Eixos matemáticos X,Y,Z de posicionamento na engine 3D.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PÁGINA 12 -->
+    <div class="page">
+        <div class="page-number">12</div>
+
+        <h3>Linhagem de Dados Visual (Data Lineage Badges)</h3>
+        <p>Na ponta final da interface (Frontend), o operador que consome os dados no Gêmeo Digital não pode tomar decisões críticas baseadas em informações cujo grau de validação algorítmica ou humana é desconhecido.</p>
+        
+        <p>Para prover rastreabilidade instantânea à visão humana, a governança exige que a interface implemente selos visuais obrigatórios (<em>Badges</em>) de Linhagem de Dados nos <em>tooltips</em> de cada ativo:</p>
+        <ul>
+            <li><strong>Selo "Cadastro IA" (Cinza/Neutro):</strong> Informa que o dado cadastral do ativo veio exclusivamente da predição do modelo de OCR, sem revisão técnica posterior. Exige um nível de atenção maior.</li>
+            <li><strong>Selo "Validado por Humano" (Verde):</strong> Informa que a informação gerada pela IA foi revisada e aprovada conclusivamente por um Técnico (com registro no Log), assegurando integridade total para tomadas de decisão críticas de capital e manutenção.</li>
+        </ul>
+    </div>
+
+    <!-- PÁGINA 13 -->
+    <div class="page">
+        <div class="page-number">13</div>
+        <h1>6. MITIGAÇÃO DE VIÉS E FAIRNESS</h1>
+        
+        <p>Para garantir o uso responsável e ético dos dados, o pilar de <em>Fairness</em> (Justiça) e Mitigação de Viés (<em>Bias Detection</em>) deve permear toda a estratégia de treinamento dos algoritmos preditivos e de Visão Computacional da plataforma Forzy.</p>
+
+        <h2>6.1 Riscos de Viés de Representação Identificados</h2>
+        <ul>
+            <li><strong>Viés de Conservação (Legacy Bias):</strong> Ocorre quando o modelo preditivo é treinado predominantemente com dados de motores recém-fabricados, sub-representando ativos mais antigos (legados). Motores legados possuem comportamentos vibracionais basais naturalmente superiores. Se o modelo não for "justo", gerará falsos positivos constantes de alerta para máquinas antigas saudáveis.</li>
+            <li><strong>Viés de Fabricante (Manufacturer Bias):</strong> O algoritmo de OCR e o processamento de linguagem sobre Datasheets tendem a apresentar desempenho superior para marcas líderes globais (cujos padrões de tipografia e placas são hiper-representados em bases de dados públicas), em detrimento de fabricantes regionais menores.</li>
+            <li><strong>Viés de Condições Ambientais:</strong> Sensores e algoritmos de visão treinados exclusivamente em "condições ideais" (plantas limpas) tendem a falhar drasticamente no reconhecimento de equipamentos em ambientes de usinagem pesada, com severo acúmulo de óleo e poeira.</li>
+        </ul>
+    </div>
+
+    <!-- PÁGINA 14 -->
+    <div class="page">
+        <div class="page-number">14</div>
+        
+        <h2>6.2 Estratégia de Curadoria e Mitigação</h2>
+        <p>Para cada risco identificado, o framework de governança institui mecanismos corretivos diretos:</p>
+        <ol>
+            <li><strong>Amostragem Estratificada de Dados:</strong> O pipeline de ingestão de dados para treinamento obrigatoriamente balanceia classes. O <em>dataset</em> deve preencher cotas adequadas por idade do motor, classe de potência e nível de insalubridade ambiental, mitigando distorções de representatividade.</li>
+            <li><strong>Baseline Dinâmico por Ativo:</strong> A plataforma é proibida de adotar limites de vibração absolutos e globais. A IA calibra ativamente uma "linha de base comportamental individual" (<em>baseline</em>) nos primeiros dias operacionais de cada motor cadastrado. A detecção de anomalia se torna justa e relativa à natureza única daquele equipamento, neutralizando o <em>Legacy Bias</em>.</li>
+            <li><strong>Human-in-the-Loop (HITL) Retroativo:</strong> Quando os selos visuais de linhagem revelam falhas (correções manuais de leituras OCR equivocadas), esses dados corrigidos pelos técnicos não são apenas salvos no banco transacional. Eles são obrigatoriamente reintroduzidos no <em>Feature Store</em> de retreinamento do modelo. Este ciclo de retroalimentação combate de forma cirúrgica os vieses de fabricantes minoritários e de placas em ambientes severos.</li>
+        </ol>
+    </div>
+
+    <!-- PÁGINA 15 -->
+    <div class="page">
+        <div class="page-number">15</div>
+        <h1>7. MOCKUP DA INTERFACE GOVERNADA</h1>
+        
+        <p>A imagem a seguir ilustra a consolidação dos pilares teóricos explorados neste relatório materializados em uma interface do Gêmeo Digital (Digital Twin). O protótipo demonstra visualmente a governança em ação no cotidiano industrial.</p>
+
+        <p class="figure-title" style="margin-bottom: 10px;"><strong>Figura 1 — Mockup Funcional do Gêmeo Digital com Governança</strong></p>
+        
+        <div style="text-align: center; margin: 15px 0;">
+            <img src="print_mockup.png" alt="Interface do Gêmeo Digital com Governança Visual" style="width: 100%; max-height: 480px; object-fit: contain; border: 1px solid #333; box-shadow: 0 8px 16px rgba(0,0,0,0.3); border-radius: 8px;">
+        </div>
+        
+        <p class="figure-source"><strong>Fonte:</strong> Autoria própria, Projeto Integrador (2026).</p>
+
+        <p style="margin-top: 20px;">A análise arquitetural da tela acima evidencia as soluções aplicadas:</p>
+        <ul>
+            <li><strong>Minimização de Dados (RBAC):</strong> Cabeçalho no canto superior direito indica a limitação de exibição conforme o perfil, garantindo *Accountability*.</li>
+            <li><strong>Aviso de Contexto (Explainability):</strong> Painel lateral esquerdo ancora a telemetria ao mundo físico com a marcação de transparência temporal "Telemetria IoT em Tempo Real" (D+0).</li>
+            <li><strong>Desdobramento D-I-C-I:</strong> O elemento central destrincha o pipeline da IA. O usuário consegue enxergar a esteira do *Dado* puro, sua conversão em *Informação*, a interpretação como *Conhecimento*, resultando na *Inteligência* sugerida.</li>
+            <li><strong>Linhagem Visual de Dados (Traceability):</strong> Exibição da tag visual verde ("Dado Validado por Humano") e tag cinza ("Cadastro IA"), concedendo confiança instantânea.</li>
+        </ul>
+    </div>
+
+    <!-- PÁGINA 16 -->
+    <div class="page">
+        <div class="page-number">16</div>
+        <h1>REFERÊNCIAS</h1>
+        
+        <p class="reference">ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. NBR 14724: Informação e documentação — Trabalhos acadêmicos — Apresentação. Rio de Janeiro: ABNT, 2011.</p>
+        
+        <p class="reference">ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. NBR 6023: Informação e documentação — Referências — Elaboração. Rio de Janeiro: ABNT, 2018.</p>
+        
+        <p class="reference">BAROCAS, S.; HARDT, M.; NARAYANAN, A. Fairness and Machine Learning: Limitations and Opportunities. MIT Press, 2023. Disponível em: https://fairmlbook.org. Acesso em: maio de 2026.</p>
+        
+        <p class="reference">BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). Diário Oficial da União, Brasília, DF, 15 ago. 2018.</p>
+
+        <p class="reference">EUROPEAN COMMISSION. Ethics Guidelines for Trustworthy AI. Brussels: High-Level Expert Group on Artificial Intelligence, 2019. Disponível em: https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai. Acesso em: maio de 2026.</p>
+        
+        <p class="reference">INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. ISO 10816-3: Mechanical vibration — Evaluation of machine vibration by measurements on non-rotating parts. Geneva: ISO, 2009.</p>
+
+        <p class="reference">ISACA. COBIT 2019 Framework: Introduction and Methodology. Schaumburg: ISACA, 2018.</p>
+        
+        <p class="reference">SERVANCE, R. L. Accountability, Explainability, and Traceability in AI Systems: A Framework for Governance. Journal of AI and Ethics, v. 3, n. 2, p. 245–261, 2023.</p>
+    </div>
+
+</body>
+</html>

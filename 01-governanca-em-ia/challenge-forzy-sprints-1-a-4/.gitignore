@@ -1,0 +1,28 @@
+# Videos locais e gravacoes brutas
+*.mkv
+*.mp4
+*.avi
+*.mov
+
+# Arquivos temporarios e editaveis de Office / WPS (manter somente PDF final no repo)
+~$*
+*.tmp
+*.bak
+*.docx
+
+# Variaveis de ambiente e segredos
+.env
+.env.*
+*.pem
+*.key
+
+# Caches e sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+node_modules/

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Governança em IA - Segmentação Ford</title>
+    <!-- Importando fonte Inter para um visual mais refinado e corporativo -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505; /* Fundo hiper escuro */
+            --text-color: #f3f4f6; /* Texto quase branco, confortável para leitura */
+            --accent-color: #ed145b; /* FIAP Pink / Magenta Oficial */
+            --accent-hover: #ff3377;
+            --card-bg: #111111;
+            --card-border: #2a2a2a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            /* Um leve brilho radial no topo direito para não ficar chapado */
+            background-image: radial-gradient(circle at 90% -10%, #290410 0%, transparent 40%);
+        }
+
+        .slides-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            transition: transform 0.6s cubic-bezier(0.83, 0, 0.17, 1);
+        }
+
+        .slide {
+            min-width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem 10vw;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            line-height: 1.1;
+        }
+
+        h1 span {
+            color: var(--accent-color);
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 2.5rem;
+            background-color: var(--accent-color);
+            border-radius: 4px;
+        }
+
+        p {
+            font-size: 1.4rem;
+            font-weight: 300;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            color: #9ca3af;
+        }
+
+        ul {
+            margin-left: 1.5rem;
+            list-style: none;
+        }
+
+        li {
+            font-size: 1.3rem;
+            font-weight: 300;
+            line-height: 1.7;
+            margin-bottom: 0.8rem;
+            position: relative;
+            color: #d1d5db;
+        }
+
+        li::before {
+            content: '•';
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            position: absolute;
+            left: -1.5rem;
+            top: -2px;
+        }
+
+        .highlight {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .box-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .box {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .box:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-5px);
+        }
+
+        .box h3 {
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .box p {
+            font-size: 1.2rem;
+            color: #9ca3af;
+            margin-bottom: 0;
+        }
+
+        /* Controls */
+        .controls {
+            position: fixed;
+            bottom: 2.5rem;
+            right: 2.5rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        button {
+            background-color: transparent;
+            color: #ffffff;
+            border: 1px solid var(--card-border);
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: #111111;
+            z-index: 100;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--accent-color);
+            transition: width 0.6s cubic-bezier(0.83, 0, 0.17, 1);
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .footer-logo {
+            position: fixed;
+            bottom: 2.5rem;
+            left: 2.5rem;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: #ffffff;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .footer-logo span {
+            color: var(--accent-color);
+        }
+
+        .slide-number {
+            color: #6b7280;
+            font-weight: 400;
+            font-size: 0.9rem;
+        }
+
+        /* RESOLUÇÃO PARA O PDF - FORÇA O NAVEGADOR A IMPRIMIR TODOS OS SLIDES */
+        @media print {
+            body {
+                overflow: visible !important;
+                background-color: #050505 !important;
+                background-image: none !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .slides-container {
+                display: block !important;
+                transform: none !important;
+                width: 100% !important;
+                height: auto !important;
+            }
+            .slide {
+                position: relative !important;
+                width: 100% !important;
+                height: 100vh !important;
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                display: flex !important;
+                justify-content: center !important;
+                padding: 4rem 5vw !important;
+            }
+            .controls, .progress-container {
+                display: none !important;
+            }
+            .box {
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container">
+        <div class="progress" id="progressBar" style="width: 16.66%;"></div>
+    </div>
+    
+    <div class="footer-logo">
+        FIAP <span>/</span> GOVERNANÇA EM IA
+        <div class="slide-number" id="slideNumber">01 / 06</div>
+    </div>
+
+    <div class="slides-container" id="slidesContainer">
+        
+        <!-- SLIDE 1 -->
+        <div class="slide">
+            <h1>Segmentação de<br>Clientes <span>Ford</span></h1>
+            <p style="font-size: 2rem; color: #d1d5db; max-width: 800px; margin-top: 1rem;">
+                Governança em IA, MLOps e Feature Store
+            </p>
+            <div style="margin-top: 4rem; border-top: 1px solid var(--card-border); padding-top: 2rem; display: flex; flex-wrap: wrap; gap: 4rem; max-width: 1000px;">
+                <div>
+                    <h3 style="font-size: 1.2rem; font-weight: 600; color: #ffffff; margin-bottom: 1rem;">Integrantes</h3>
+                    <p style="font-size: 1.1rem; margin-bottom: 0.3rem;">Lucca Phelipe Masini</p>
+                    <p style="font-size: 1.1rem; margin-bottom: 0.3rem;">Luiz Henrique Poss</p>
+                    <p style="font-size: 1.1rem; margin-bottom: 0.3rem;">Igor Paixão Sarak</p>
+                    <p style="font-size: 1.1rem; margin-bottom: 0.3rem;">Bernardo Braga Perobeli</p>
+                    <p style="font-size: 1.1rem; margin-bottom: 0.3rem;">Felipe Stefani Honorato</p>
+                </div>
+                <div style="max-width: 450px; background-color: var(--card-bg); padding: 1.5rem; border-radius: 4px; border: 1px solid var(--card-border);">
+                    <h3 style="font-size: 1rem; font-weight: 600; color: var(--accent-color); margin-bottom: 0.8rem;">Declaração Acadêmica e Uso de IA</h3>
+                    <p style="font-size: 0.95rem; line-height: 1.5; color: #9ca3af; margin-bottom: 0;">
+                        Utilizamos o <b>Google Gemini</b> como assistente de estruturação visual e revisão técnica. Sob rigorosa diretriz <i>Anti-Blackbox</i>, toda sugestão arquitetural foi analisada e validada pela equipe, repelindo qualquer replicação sistêmica ("copia e cola"). O grupo assegura integral autoria analítica da solução.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2 -->
+        <div class="slide">
+            <h2>Contexto & Desafio</h2>
+            <p style="max-width: 900px;">A retenção na rede de serviços Ford depende de antecipar o perfil de manutenção do cliente <b>antes</b> que ele revele seu comportamento.</p>
+            <div class="box-container">
+                <div class="box">
+                    <h3>O Problema dos Dados</h3>
+                    <p>No dia zero (D0) da venda, a concessionária não possui variáveis comportamentais. Prever retenção apenas com atributos estáticos de compra gera modelos com alto viés e baixa capacidade de generalização.</p>
+                </div>
+                <div class="box">
+                    <h3>A Solução Implementada</h3>
+                    <p>Desenvolvemos uma arquitetura analítica que unifica o aprendizado do histórico pós-venda (Variável Alvo Real) com a inferência no exato momento da transação.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3 -->
+        <div class="slide">
+            <h2>Ciclo de Vida Duplo</h2>
+            <p style="max-width: 900px;">Mapeamos duas etapas conectadas para garantir a ausência de *Data Leakage*.</p>
+            <div class="box-container">
+                <div class="box">
+                    <h3>Fase 1: Modelo K-Means (Offline)</h3>
+                    <ul>
+                        <li><b>Input:</b> Batch histórico focado em <i>engajamento</i>.</li>
+                        <li><b>Processo:</b> Agrupamento matemático (distância euclidiana).</li>
+                        <li><b>Output:</b> Isola 4 perfis reais: <span class="highlight">Fiel, Abandono, Esquecido, Econômico</span>.</li>
+                        <li><b>Rótulo:</b> Gera a variável "Y" dinamicamente.</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <h3>Fase 2: Classificador (Online)</h3>
+                    <ul>
+                        <li><b>Input:</b> Variáveis estritas do momento da compra.</li>
+                        <li><b>Algoritmo:</b> Ensemble (Random Forest / XGBoost).</li>
+                        <li><b>Inferência:</b> Enquadra o novo cliente nos clusters da Fase 1 em milissegundos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4 -->
+        <div class="slide">
+            <h2>Arquitetura Feature Store</h2>
+            <p style="max-width: 900px;">Implementamos uma estrutura de *Feature Store* para separar responsabilidades de processamento e latência.</p>
+            <div class="box-container">
+                <div class="box">
+                    <h3>Offline Store (Data Warehouse)</h3>
+                    <ul>
+                        <li>Computação pesada sobre histórico massivo.</li>
+                        <li>Calcula agregações de visitas e custos ao longo dos anos.</li>
+                        <li>Consolida os <b>rótulos gerados pelo K-Means</b>.</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <h3>Online Store (Cache / NoSQL)</h3>
+                    <ul>
+                        <li>Otimizado para leitura com baixíssima latência (ms).</li>
+                        <li>Armazena features transacionais (Valor da NF, Modelo do Carro).</li>
+                        <li>Alimenta o modelo preditivo no instante da emissão da nota fiscal.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5 -->
+        <div class="slide">
+            <h2>Monitoramento & Drift</h2>
+            <p style="max-width: 900px;">Nossa estratégia de <i>Continuous Training</i> cobre tanto a degradação preditiva quanto mudanças no comportamento do consumidor.</p>
+            <div class="box-container" style="grid-template-columns: 1fr;">
+                <div class="box">
+                    <h3>Lidando com o Drift Estrutural (Fase 1)</h3>
+                    <ul>
+                        <li><b>O Problema:</b> Se o perfil dos donos de carros elétricos (EVs) alterar a frequência histórica de manutenção, o classificador erra, mesmo mantendo a acurácia no treinamento antigo.</li>
+                        <li><b>Monitoramento:</b> Auditoria mensal no índice de <i>Silhouette</i> e inércia do K-Means.</li>
+                        <li><b>Resolução:</b> Caso os 4 clusters originais se quebrem ou fundam, a Fase 1 recalcula o *Target (Y)* e engatilha um retreino completo (pipeline downstream) para a Fase 2.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6 -->
+        <div class="slide">
+            <h2>Impacto e Entrega</h2>
+            <div class="box-container">
+                <div class="box">
+                    <h3>Desempenho do Modelo</h3>
+                    <ul>
+                        <li><b>69% de Acurácia Global</b> com pipeline validado.</li>
+                        <li><b>Alto F1-Score (0.88)</b> na identificação do cluster estratégico (Cliente Fiel).</li>
+                        <li>Arquitetura preparada para governança contínua e escalabilidade.</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <h3>Valor de Negócio</h3>
+                    <ul>
+                        <li>Marketing preditivo: Investimentos orçados no balcão da concessionária.</li>
+                        <li><b>Otimização de ROI:</b> Foco em reter os clientes de perfil <i>Econômico</i> e <i>Fiel</i>, eliminando desperdício com o cluster <i>Abandono</i>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="prevSlide()" disabled>&#8592; Anterior</button>
+        <button id="nextBtn" onclick="nextSlide()">Próximo &#8594;</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 6;
+        const container = document.getElementById('slidesContainer');
+        const progressBar = document.getElementById('progressBar');
+        const slideNumber = document.getElementById('slideNumber');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateUI() {
+            container.style.transform = `translateX(-${currentSlide * 100}vw)`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+            slideNumber.textContent = `0${currentSlide + 1} / 0${totalSlides}`;
+            
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateUI();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+    </script>
+</body>
+</html>

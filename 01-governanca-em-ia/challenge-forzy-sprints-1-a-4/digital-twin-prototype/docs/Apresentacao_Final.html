@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apresentação Final Consolidada - Forzy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        dark: '#121212',
+                        card: '#1A1A1A',
+                        forzy: { orange: '#FF6B00', dark: '#E65100' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0A0A0A; color: #E0E0E0; overflow: hidden; margin: 0; padding: 0; }
+        .slide {
+            display: none; height: 100vh; width: 100vw;
+            flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.5s ease-in-out;
+        }
+        .slide.active { display: flex; opacity: 1; }
+        
+        .quote-box {
+            background-color: #161616;
+            border-radius: 12px;
+            padding: 3rem 4rem;
+            position: relative;
+            max-width: 900px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .quote-icon {
+            color: #FF6B00; font-size: 3rem; font-weight: 800; line-height: 1;
+            margin-bottom: 1rem; text-align: center;
+        }
+        .title-accent {
+            border-left: 6px solid #FF6B00;
+            padding-left: 1rem;
+            margin-bottom: 3rem;
+            align-self: flex-start;
+            width: 100%;
+            max-width: 900px;
+        }
+        .footer-hint {
+            position: absolute; bottom: 2rem; width: 100%; text-align: center;
+            font-size: 0.75rem; color: #555;
+            background: #111; padding: 0.25rem 1rem; border-radius: 20px;
+            width: max-content; left: 50%; transform: translateX(-50%);
+        }
+        .progress-bar {
+            position: absolute; bottom: 0; left: 0; height: 4px;
+            background-color: #FF6B00; transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Progresso -->
+    <div id="progress" class="progress-bar" style="width: 0%;"></div>
+
+    <!-- Slide 1: Capa -->
+    <section class="slide active">
+        <h1 class="text-6xl font-extrabold text-white mb-4 tracking-tight">PLATAFORMA <span class="text-forzy-orange">FORZY</span></h1>
+        <p class="text-2xl text-gray-400 font-semibold mb-6">Governança em IA e Business Analytics (Relatório Final)</p>
+        <div class="h-1 w-24 bg-forzy-orange rounded mb-8"></div>
+        
+        <div class="bg-[#111] border border-[#333] p-4 rounded-lg text-sm text-gray-400 text-center max-w-lg">
+            <p class="font-bold text-forzy-orange uppercase tracking-wider mb-2">Equipe Big 5</p>
+            <ul class="space-y-1">
+                <li>Lucca Phelipe Masini</li>
+                <li>Luiz Henrique Poss</li>
+                <li>Igor Paixão Sarak</li>
+                <li>Bernardo Braga Perobeli</li>
+                <li>Felipe Stefani Honorato</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Slide 2: Imagem de Referência -->
+    <section class="slide">
+        <div class="title-accent mx-auto">
+            <h2 class="text-3xl font-bold text-white uppercase tracking-wider">A Origem: User Story de TI</h2>
+        </div>
+        
+        <div class="quote-box text-center">
+            <div class="quote-icon">“</div>
+            <p class="text-2xl font-medium text-gray-200 leading-relaxed mb-8 italic">
+                "Eu, usuário de TI, quero um sistema de governança que me permita <span class="text-forzy-orange font-bold">entender e operacionalizar acessos e dados</span> de forma estruturada, para atender a requisitos regulatórios e de segurança."
+            </p>
+            <p class="text-sm text-gray-400">
+                <span class="text-white font-bold">O Guardião:</span> Administrador de TI dita as regras para evitar falhas de compliance.
+            </p>
+        </div>
+    </section>
+
+    <!-- Slide 3: Explicabilidade -->
+    <section class="slide">
+        <div class="title-accent mx-auto">
+            <h2 class="text-3xl font-bold text-white uppercase tracking-wider">01. Explicabilidade (Explainability)</h2>
+        </div>
+        <div class="quote-box w-full">
+            <h3 class="text-xl font-bold text-forzy-orange mb-6">Por que o ativo mudou de cor na planta?</h3>
+            <ul class="space-y-6 text-gray-300 text-lg">
+                <li class="flex items-start gap-4">
+                    <i class="text-forzy-orange text-2xl">•</i>
+                    <div>
+                        <strong class="text-white block">A cor não muda sem contexto.</strong>
+                        <span class="text-sm text-gray-400">Toda transição para "Alerta Vermelho" exige Tooltip justificando (ex: Vibração excede limite em 87%).</span>
+                    </div>
+                </li>
+                <li class="flex items-start gap-4">
+                    <i class="text-forzy-orange text-2xl">•</i>
+                    <div>
+                        <strong class="text-white block">Disclaimer de Precisão.</strong>
+                        <span class="text-sm text-gray-400">Uso obrigatório da Tag "D+0: Real-Time" ou da margem de erro (± 4%) da predição.</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Slide 4: Rastreabilidade e Linhagem -->
+    <section class="slide">
+        <div class="title-accent mx-auto">
+            <h2 class="text-3xl font-bold text-white uppercase tracking-wider">02. Rastreabilidade (Data Lineage)</h2>
+        </div>
+        <div class="quote-box w-full text-center">
+            <p class="text-xl text-gray-200 mb-8 font-medium">O operador não pode tomar decisões críticas com base em dados de origem desconhecida.</p>
+            
+            <div class="flex justify-center gap-8 mt-6">
+                <div class="bg-[#004D40] border border-[#00E676] px-6 py-4 rounded-lg flex flex-col items-center">
+                    <span class="text-[#00E676] font-bold uppercase text-sm mb-2">Selos de Linhagem Visual</span>
+                    <span class="text-white">Dado Validado por Humano</span>
+                </div>
+                <div class="bg-[#2A2A2A] border border-[#555] px-6 py-4 rounded-lg flex flex-col items-center">
+                    <span class="text-gray-400 font-bold uppercase text-sm mb-2">Atenção Requerida</span>
+                    <span class="text-white">Cadastro Exclusivo via IA</span>
+                </div>
+            </div>
+            <p class="text-sm text-gray-500 mt-8 text-left">Todo evento na planta (associação de TAG, movimentação) gera log com <strong>event_id</strong>, <strong>user_id</strong> e <strong>timestamp</strong> (NTP).</p>
+        </div>
+    </section>
+
+    <!-- Slide 5: Matriz Operacional -->
+    <section class="slide">
+        <div class="title-accent mx-auto">
+            <h2 class="text-3xl font-bold text-white uppercase tracking-wider">03. Minimização de Dados (RBAC)</h2>
+        </div>
+        <div class="quote-box w-full">
+            <h3 class="text-lg font-bold text-white mb-6 text-center">Permissões de Exibição no Gêmeo Digital</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-[#111] p-4 rounded border border-[#333]">
+                    <h4 class="text-forzy-orange font-bold text-sm uppercase mb-2">Técnico</h4>
+                    <p class="text-xs text-gray-400">Vê apenas sua zona, ativos e alertas imediatos. Não vê financeiro.</p>
+                </div>
+                <div class="bg-[#111] p-4 rounded border border-[#333]">
+                    <h4 class="text-forzy-orange font-bold text-sm uppercase mb-2">Gestor</h4>
+                    <p class="text-xs text-gray-400">Visão em "Heatmap", projeções de vida útil e impacto de custos.</p>
+                </div>
+                <div class="bg-[#111] p-4 rounded border border-[#333]">
+                    <h4 class="text-forzy-orange font-bold text-sm uppercase mb-2">Auditor</h4>
+                    <p class="text-xs text-gray-400">Acesso ao Modo Histórico. Valida linhagem e rastreio de alterações.</p>
+                </div>
+                <div class="bg-[#111] p-4 rounded border border-[#333]">
+                    <h4 class="text-forzy-orange font-bold text-sm uppercase mb-2">Admin TI</h4>
+                    <p class="text-xs text-gray-400">Monitora gateways e saúde da malha, sem ver dados de chão de fábrica.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 6: Fim (Mockup) -->
+    <section class="slide">
+        <div class="title-accent mx-auto" style="margin-bottom: 1rem;">
+            <h2 class="text-3xl font-bold text-white uppercase tracking-wider">04. O Resultado: Gêmeo Digital Governado</h2>
+        </div>
+        <div class="w-full max-w-6xl h-[75vh] rounded-xl border border-[#333] shadow-[0_0_30px_rgba(255,107,0,0.15)] relative flex justify-center items-center bg-[#111]">
+            <!-- Alterado para object-contain para garantir que a imagem NUNCA seja cortada -->
+            <img src="print_mockup.png" alt="Mockup do Gêmeo Digital" class="w-full h-full object-contain">
+        </div>
+    </section>
+
+    <div class="footer-hint">↔ Use as setas do teclado (Esquerda / Direita) para navegar</div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progress = document.getElementById('progress');
+        let currentSlide = 0;
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) slide.classList.add('active');
+            });
+            progress.style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                currentSlide = Math.min(currentSlide + 1, slides.length - 1);
+                updateSlide();
+            } else if (e.key === 'ArrowLeft') {
+                currentSlide = Math.max(currentSlide - 1, 0);
+                updateSlide();
+            }
+        });
+        
+        // Inicializa barra
+        updateSlide();
+    </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+# Python & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Secrets & Local Configuration (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+!.env.exemplo
+*.pem
+*.key
+
+# Databases, Heavy Datasets & Model Artifacts (Use GitHub Releases / Registry)
+*.sqlite
+*.sqlite3
+*.db
+*.pth
+*.pt
+*.h5
+*.ckpt
+*.onnx
+*.pkl
+*.parquet
+
+# Media & Archives
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.wav
+*.mp3
+*.zip
+*.rar
+*.7z
+
+# OS & Office Locks
+.DS_Store
+Thumbs.db
+~$*

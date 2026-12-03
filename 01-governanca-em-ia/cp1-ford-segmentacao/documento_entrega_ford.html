@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documento Técnico - Segmentação Ford</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1f2937;
+            --accent-color: #ed145b; /* FIAP Pink */
+            --border-color: #e5e7eb;
+            --gray-text: #4b5563;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .document-container {
+            max-width: 800px; /* A4 approx width */
+            margin: 0 auto;
+            background-color: var(--bg-color);
+            padding: 4rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--accent-color);
+        }
+
+        /* Capa */
+        .header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .header h2 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--gray-text);
+            margin-bottom: 2rem;
+        }
+
+        .team-info {
+            text-align: left;
+            background-color: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+
+        .team-info p {
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+        }
+
+        /* Seções */
+        section {
+            margin-bottom: 3rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        h3::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 1.2rem;
+            background-color: var(--accent-color);
+        }
+
+        p {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--gray-text);
+            text-align: justify;
+        }
+
+        ul {
+            margin-left: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--gray-text);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .metric-box {
+            background-color: #fdf2f8;
+            border-left: 4px solid var(--accent-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* PDF Print Rules */
+        @media print {
+            @page {
+                margin: 2cm;
+            }
+            body {
+                background-color: #ffffff;
+                padding: 0;
+            }
+            .document-container {
+                box-shadow: none;
+                border-top: none;
+                padding: 0;
+                max-width: 100%;
+            }
+            section {
+                page-break-inside: avoid;
+                margin-bottom: 3rem;
+                padding-top: 1rem;
+            }
+            h3 {
+                page-break-after: avoid;
+            }
+            p, ul, .team-info, .metric-box {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="document-container">
+        
+        <!-- HEADER / CAPA -->
+        <div class="header">
+            <p style="text-align: center; font-weight: 800; color: var(--accent-color); margin-bottom: 1rem;">FIAP - GOVERNANÇA EM IA & BUSINESS ANALYTICS</p>
+            <h1>Segmentação e Classificação de Clientes Ford</h1>
+            <h2>Documentação Técnica de Arquitetura, Feature Store e MLOps</h2>
+            
+            <div class="team-info">
+                <p style="color: var(--accent-color); margin-bottom: 1rem;">Integrantes:</p>
+                <p>Lucca Phelipe Masini</p>
+                <p>Luiz Henrique Poss</p>
+                <p>Igor Paixão Sarak</p>
+                <p>Bernardo Braga Perobeli</p>
+                <p>Felipe Stefani Honorato</p>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 1 -->
+        <section>
+            <h3>1. Contexto e Desafio de Negócio</h3>
+            <p>O desafio proposto pela Ford exige a antecipação do comportamento de retenção de clientes na rede oficial de manutenção. O obstáculo central reside no <b>problema dos dados no Dia Zero (D0)</b>: no momento em que a concessionária emite a nota fiscal de venda, não existem atributos comportamentais históricos desse novo cliente.</p>
+            <p>Modelar a retenção utilizando unicamente variáveis estáticas de compra (ex: preço do veículo) gera alto viés e baixa generalização. Para mitigar este problema, a solução arquitetural precisou ancorar o aprendizado em um histórico empírico pós-venda, projetando essa inteligência matemática para o momento exato da transação.</p>
+        </section>
+
+        <!-- SEÇÃO 2 -->
+        <section>
+            <h3>2. Mapeamento do Ciclo de Vida (Pipeline Dual)</h3>
+            <p>Para garantir a ausência de <i>Data Leakage</i> (vazamento de informações do futuro para o passado), o ciclo de vida do modelo foi arquitetado em duas fases estritas e conectadas:</p>
+            <ul>
+                <li><b>Fase 1 (Motor K-Means - Offline):</b> Atuando sobre a base histórica de 24 meses, agrupou-se os clientes baseando-se estritamente em suas ações de engajamento na rede de serviços. O algoritmo identificou quatro perfis latentes: <span class="highlight">Fiel, Abandono, Esquecido e Econômico</span>. O resultado deste processo é a geração da nossa Variável Alvo (Y) dinâmica.</li>
+                <li><b>Fase 2 (Classificador Online):</b> Utilizando métodos de Ensemble (Random Forest / XGBoost), este modelo é alimentado apenas com os dados disponíveis no D0. Seu objetivo é aprender as correlações intrínsecas e enquadrar o novo cliente em um dos quatro clusters definidos pela Fase 1 em milissegundos.</li>
+            </ul>
+        </section>
+
+        <!-- SEÇÃO 3 -->
+        <section>
+            <h3>3. Estrutura de Feature Store</h3>
+            <p>A orquestração do pipeline dual exige a separação clara de responsabilidades de latência e armazenamento, justificando o uso de um ecossistema de Feature Store.</p>
+            <ul>
+                <li><b>Offline Store:</b> Responsável pelo cômputo pesado sobre o histórico massivo de 500 mil registros. É o repositório definitivo da "Ground Truth", armazenando agregações complexas e o rótulo recém-gerado pelo K-Means. O modelo preditivo é treinado exclusivamente a partir deste repositório para garantir reprodutibilidade.</li>
+                <li><b>Online Store:</b> Otimizado para leitura de baixa latência na ponta (concessionária). Fornece as features de inferência que são idênticas, em nível de engenharia, àquelas utilizadas no treinamento. Esta arquitetura previne o problema de <i>Training-Serving Skew</i>, garantindo que transformações matemáticas aplicadas no treino sejam consistentes na produção.</li>
+            </ul>
+        </section>
+
+        <!-- SEÇÃO 4 -->
+        <section>
+            <h3>4. MLOps e Resiliência a Drift Estrutural</h3>
+            <p>O monitoramento da inteligência artificial foi delineado para suportar alterações de comportamento mercadológico, através da técnica de <i>Continuous Training</i> acoplada à Fase 1.</p>
+            <p><b>O cenário de Drift Estrutural:</b> A introdução massiva de Veículos Elétricos (EVs) altera drasticamente a frequência histórica de manutenções. Caso o perfil do consumidor mude fundamentalmente, as métricas de clusterização da Fase 1 (Índice de Silhouette e inércia do K-Means) indicarão degradação matemática. Neste evento, o sistema recalcula os limites comportamentais e altera automaticamente a Variável Alvo, o que atua como um gatilho sistêmico para o retreino do classificador da Fase 2 de forma transparente.</p>
+        </section>
+
+        <!-- SEÇÃO 5 -->
+        <section>
+            <h3>5. Conclusão e Resultados Obtidos</h3>
+            <p>A solução algorítmica comprovou-se eficiente não apenas na arquitetura, mas nas validações matemáticas extraídas do modelo implementado:</p>
+            <div class="metric-box">
+                <ul>
+                    <li><b>Acurácia Global:</b> 69% alcançada em validação sobre 150.000 registros.</li>
+                    <li><b>Métrica de Negócio (F1-Score):</b> Obteve-se o valor de <b>0.88</b> na precisão e sensibilidade (recall) especificamente para a identificação do cluster "Cliente Fiel".</li>
+                </ul>
+            </div>
+            <p>Traduzindo a estatística em valor de negócio, esta arquitetura permite que a gestão orçamentária da rede Ford otimize seu ROI. Investimentos em campanhas de retenção podem ser direcionados, no exato minuto em que a nota fiscal é impressa, exclusivamente para os clientes previstos como Fiéis ou Econômicos, eliminando o desperdício de marketing nos clientes classificados como Abandono.</p>
+        </section>
+
+        <!-- SEÇÃO 6 -->
+        <section>
+            <h3>6. Referências Bibliográficas</h3>
+            <ul style="list-style-type: disc;">
+                <li><b>FONTOURA, Marco Antonio Russi.</b> <i>ABNT, Metodologia Científica e Seminários</i>. Material de aula/Referência Acadêmica.</li>
+                <li><b>ZINKEVICH, Martin.</b> <i>Rules of Machine Learning: Best Practices for ML Engineering</i>. Google, 2017.</li>
+                <li><b>BURKOV, Andriy.</b> <i>Machine Learning Engineering</i>. True Positive Inc, 2020.</li>
+                <li><b>CHEN, Tianqi; GUESTRIN, Carlos.</b> <i>XGBoost: A Scalable Tree Boosting System</i>. In: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining. 2016.</li>
+                <li><b>PEDREGOSA, F. et al.</b> <i>Scikit-learn: Machine Learning in Python</i>. Journal of Machine Learning Research, 12, p. 2825-2830, 2011.</li>
+            </ul>
+        </section>
+
+        <!-- SEÇÃO 7 -->
+        <section>
+            <h3>7. Declaração de Uso de Inteligência Artificial</h3>
+            <p>Em conformidade com as boas práticas de metodologia científica, declaramos que utilizamos o <b>Google Gemini</b> para a revisão textual, formatação de código HTML/CSS e estruturação do documento, englobando as seções de arquitetura e resultados (Seções 1 a 5). Destaca-se que a interação com a ferramenta foi balizada por diretrizes estritas (como a cláusula <i>Anti-Blackbox</i>), que obrigam os autores a compreender, justificar analiticamente e validar cada decisão arquitetural, impedindo a mera replicação passiva de código ("copiar e colar"). Dessa forma, o grupo assumiu integral responsabilidade pela concepção técnica da solução, desenvolvimento dos algoritmos e por todo o conteúdo entregue.</p>
+        </section>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forzy Twin Engine - Simulator (Sprint 4)</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+        
+        :root {
+            --bg-dark: #121212;
+            --panel-bg: #181818;
+            --border: #2a2a2a;
+            --text-main: #f0f0f0;
+            --text-muted: #888888;
+            --orange: #ff7300;
+            --red: #ff3333;
+            --red-glow: rgba(255, 51, 51, 0.2);
+            --green: #00e676;
+            --yellow: #ffd600;
+            --blue: #29b6f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 16px 0;
+            display: flex;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* BROWSER WINDOW CONTAINER */
+        .browser-window {
+            background-color: var(--bg-dark);
+            border: 1px solid #333;
+            border-radius: 8px;
+            width: 96%;
+            max-width: 1380px;
+            height: 92vh;
+            min-height: 680px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+            position: relative;
+        }
+
+        /* BREAKING CHANGE BANNER (GESTÃO DE MUDANÇAS SPRINT 4) */
+        .breaking-banner {
+            background: linear-gradient(90deg, rgba(255, 115, 0, 0.22), rgba(255, 51, 51, 0.18));
+            border-bottom: 1px solid var(--orange);
+            padding: 8px 25px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #fff;
+        }
+        .breaking-banner.visible {
+            display: flex;
+        }
+        .breaking-badge {
+            background-color: var(--orange);
+            color: #000;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-right: 10px;
+            font-size: 0.68rem;
+        }
+        .btn-rollback {
+            background-color: #1a1a1a;
+            border: 1px solid var(--red);
+            color: var(--red);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-rollback:hover {
+            background-color: var(--red);
+            color: #fff;
+        }
+
+        /* HEADER */
+        header {
+            background-color: #111;
+            padding: 10px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: 800;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        .logo-icon {
+            color: var(--orange);
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .logo span {
+            color: #666;
+            font-weight: 600;
+            font-size: 0.78rem;
+            margin-left: 8px;
+            border: 1px solid #333;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .changelog-pill {
+            background-color: #181818;
+            border: 1px solid #333;
+            color: var(--green);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .changelog-pill:hover {
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .security-pill {
+            font-size: 0.65rem;
+            color: #999;
+            background: #171717;
+            border: 1px solid #2c2c2c;
+            padding: 5px 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rbac-container {
+            display: flex;
+            align-items: center;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .rbac-select {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+        }
+
+        /* MAIN LAYOUT */
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* LEFT PANEL */
+        .left-panel { 
+            flex: 0 0 295px; 
+            background-color: #161616;
+            border-right: 1px solid var(--border);
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .asset-title { font-size: 1.1rem; font-weight: 700; margin: 0 0 5px 0; color: #fff;}
+        .asset-location { font-size: 0.76rem; color: var(--text-muted); margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; }
+        
+        .tag-orange {
+            background-color: var(--orange);
+            color: #fff;
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            display: inline-block;
+            margin-bottom: 14px;
+            box-shadow: 0 0 10px rgba(255, 115, 0, 0.3);
+        }
+
+        .panel-header {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .telemetry-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 13px;
+            font-size: 0.84rem;
+            border-radius: 6px;
+            background-color: #111;
+            border: 1px solid #222;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .telemetry-item.alert-red {
+            border: 1px solid var(--red);
+            background-color: var(--red-glow);
+            color: var(--red);
+            box-shadow: inset 0 0 15px rgba(255,51,51,0.1), 0 0 15px rgba(255,51,51,0.2);
+        }
+
+        .telemetry-item.alert-yellow {
+            border: 1px solid var(--yellow);
+            background-color: rgba(255, 214, 0, 0.1);
+            color: var(--yellow);
+            box-shadow: inset 0 0 15px rgba(255,214,0,0.1), 0 0 15px rgba(255,214,0,0.2);
+        }
+
+        .telemetry-item strong { color: #fff; font-size: 0.98rem; }
+        .telemetry-item.alert-red strong { color: var(--red); }
+        .telemetry-item.alert-yellow strong { color: var(--yellow); }
+        .telemetry-item i { width: 20px; font-size: 1rem;}
+
+        .info-box {
+            margin-top: 14px;
+            font-size: 0.65rem;
+            color: #777;
+            line-height: 1.5;
+            padding-left: 10px;
+            border-left: 2px solid #333;
+            font-style: italic;
+        }
+
+        .btn-contrato {
+            margin-top: auto;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            color: var(--text-main);
+            padding: 11px;
+            border-radius: 6px;
+            width: 100%;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-contrato:hover { background-color: #252525; border-color: var(--orange); }
+
+        /* CENTER PANEL (3D MAP + OBSERVABILITY VIEW) */
+        .center-panel { 
+            flex: 1; 
+            position: relative; 
+            background: #0a0a0a; 
+            background-image: 
+                linear-gradient(rgba(25, 25, 25, 0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(25, 25, 25, 0.5) 1px, transparent 1px);
+            background-size: 40px 40px;
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden;
+        }
+
+        .map-header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.75rem;
+            color: #aaa;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #111;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: 1px solid #222;
+            z-index: 5;
+        }
+
+        /* 3D Elements Mock */
+        .machine-box {
+            position: absolute;
+            border: 1px solid #333;
+            background-color: rgba(20, 20, 20, 0.8);
+            color: #555;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 4px;
+        }
+
+        .box-a { width: 120px; height: 100px; top: 30%; left: 12%; }
+        .box-esteira { width: 160px; height: 120px; bottom: 20%; right: 12%; }
+
+        .motor-icon-container {
+            position: absolute;
+            top: 65%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .motor-icon {
+            width: 45px;
+            height: 45px;
+            background-color: #222;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            color: #555;
+        }
+
+        .motor-icon.alert-red {
+            background-color: var(--red);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(255,51,51,0.6);
+        }
+
+        .motor-icon.alert-yellow {
+            background-color: var(--yellow);
+            color: #000;
+            box-shadow: 0 0 30px rgba(255,214,0,0.6);
+        }
+
+        .motor-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #555;
+        }
+        .motor-icon.alert-red + .motor-label { color: var(--red); }
+        .motor-icon.alert-yellow + .motor-label { color: var(--yellow); }
+
+        /* ALERT BOX */
+        .alert-popup {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid #333;
+            background-color: rgba(15, 15, 15, 0.95);
+            border-radius: 8px;
+            padding: 20px;
+            width: 380px;
+            backdrop-filter: blur(10px);
+            display: none;
+            z-index: 10;
+        }
+
+        .alert-popup.visible { display: block; }
+        
+        .alert-popup.alert-red {
+            border-color: var(--red);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+        .alert-popup.alert-yellow {
+            border-color: var(--yellow);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+
+        .alert-popup-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .alert-popup.alert-red .alert-popup-title { color: var(--red); }
+        .alert-popup.alert-yellow .alert-popup-title { color: var(--yellow); }
+
+        .alert-popup-desc {
+            color: #ddd;
+            font-size: 0.83rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .badges-row { display: flex; gap: 10px; }
+        
+        .badge-box {
+            border: 1px solid;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 0.58rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #111;
+        }
+
+        .badge-green { border-color: var(--green); color: var(--green); }
+        .badge-grey { border-color: #444; color: #888; }
+        .badge-yellow { border-color: var(--yellow); color: var(--yellow); }
+        .badge-blue { border-color: var(--blue); color: var(--blue); }
+
+        /* CONNECTING LINE */
+        .connecting-line {
+            position: absolute;
+            width: 2px;
+            height: 60px;
+            background: var(--red);
+            left: 50%;
+            top: 52%;
+            display: none;
+        }
+        .connecting-line.alert-red { display: block; background: var(--red); }
+        .connecting-line.alert-yellow { display: block; background: var(--yellow); }
+
+        /* =====================================================================
+           SPRINT 4: RIGHT PANEL — ASSISTENTE CONVERSACIONAL RAG GOVERNADO
+           ===================================================================== */
+        .rag-panel {
+            width: 445px;
+            background-color: #141414;
+            border-left: 1px solid var(--border);
+            display: none;
+            flex-direction: column;
+            z-index: 20;
+        }
+        .rag-panel.visible {
+            display: flex;
+        }
+
+        .rag-header {
+            padding: 8px 14px;
+            background-color: #101010;
+            border-bottom: 1px solid #262626;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .rag-title {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .rag-sec-badge {
+            font-size: 0.56rem;
+            background: rgba(0, 230, 118, 0.12);
+            color: var(--green);
+            border: 1px solid var(--green);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .rag-body {
+            padding: 8px 12px;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .chat-msg-user {
+            align-self: flex-end;
+            background-color: #222;
+            border: 1px solid #333;
+            color: #eee;
+            padding: 6px 10px;
+            border-radius: 8px 8px 0 8px;
+            font-size: 0.67rem;
+            max-width: 96%;
+            line-height: 1.3;
+        }
+
+        .chat-msg-bot {
+            align-self: flex-start;
+            background-color: #191919;
+            border: 1px solid #2e2e2e;
+            border-left: 3px solid var(--orange);
+            color: #ddd;
+            padding: 8px 10px;
+            border-radius: 0 8px 8px 8px;
+            font-size: 0.67rem;
+            width: 100%;
+            line-height: 1.32;
+        }
+
+        .citation-box {
+            margin-top: 5px;
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 0.6rem;
+            color: #bbb;
+            line-height: 1.3;
+        }
+        .citation-box strong {
+            color: var(--orange);
+            display: block;
+            margin-bottom: 2px;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+        }
+
+        .raci-tag-row {
+            display: flex;
+            gap: 4px;
+            margin-top: 5px;
+            flex-wrap: wrap;
+        }
+        .raci-pill {
+            font-size: 0.55rem;
+            background: #202020;
+            border: 1px solid #383838;
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: #ccc;
+            font-weight: 600;
+        }
+
+        .hitl-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 6px;
+        }
+        .btn-hitl {
+            flex: 1;
+            padding: 5px 4px;
+            font-size: 0.59rem;
+            font-weight: 700;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #333;
+            background: #161616;
+            color: #ddd;
+            transition: all 0.2s;
+        }
+        .btn-hitl:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .btn-hitl.accept { border-color: var(--green); color: var(--green); }
+        .btn-hitl.accept:hover:not(:disabled), .btn-hitl.accept.active:not(:disabled) { background: var(--green); color: #000; }
+        .btn-hitl.reject { border-color: var(--yellow); color: var(--yellow); }
+        .btn-hitl.reject:hover:not(:disabled), .btn-hitl.reject.active:not(:disabled) { background: var(--yellow); color: #000; }
+        .btn-hitl.escalate { border-color: var(--red); color: var(--red); }
+        .btn-hitl.escalate:hover:not(:disabled), .btn-hitl.escalate.active:not(:disabled) { background: var(--red); color: #fff; }
+
+        .rbac-block-alert {
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid var(--red);
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 0.61rem;
+            color: #ff8a80;
+            line-height: 1.28;
+        }
+        .rbac-block-alert.rbac-ok {
+            background: rgba(0, 230, 118, 0.08);
+            border-color: var(--green);
+            color: #b9f6ca;
+        }
+        .rbac-block-alert.rbac-info {
+            background: rgba(41, 182, 246, 0.09);
+            border-color: var(--blue);
+            color: #b3e5fc;
+        }
+        .rbac-block-alert.rbac-warn {
+            background: rgba(255, 115, 0, 0.1);
+            border-color: var(--orange);
+            color: #ffcc80;
+        }
+
+        .audit-log-box {
+            background-color: #0d0d0d;
+            border: 1px solid #282828;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.56rem;
+            color: #b0b0b0;
+            line-height: 1.32;
+        }
+        .audit-log-title {
+            color: var(--blue);
+            font-weight: 700;
+            margin-bottom: 2px;
+            font-size: 0.58rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* =====================================================================
+           SPRINT 4: OBSERVABILITY & SLOs OVERLAY IN CENTER PANEL
+           ===================================================================== */
+        .obs-overlay {
+            position: absolute;
+            top: 52px;
+            left: 14px;
+            right: 14px;
+            bottom: 38px;
+            background-color: rgba(14, 14, 14, 0.98);
+            border: 1px solid #2b2b2b;
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 15;
+            overflow-y: auto;
+        }
+        .obs-overlay.visible {
+            display: flex;
+        }
+        .obs-denied-box {
+            margin: auto;
+            max-width: 520px;
+            background: rgba(255, 51, 51, 0.08);
+            border: 1px solid var(--red);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            color: #ff8a80;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            display: none;
+        }
+        .obs-denied-box.visible { display: block; }
+
+        .slo-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .slo-card {
+            background: #161616;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            padding: 9px 11px;
+        }
+        .slo-label {
+            font-size: 0.61rem;
+            color: #888;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .slo-val {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--green);
+            margin: 3px 0 2px 0;
+        }
+        .slo-target {
+            font-size: 0.6rem;
+            color: #aaa;
+        }
+
+        .obs-grid-4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            flex: 1;
+        }
+        .obs-card {
+            background: #141414;
+            border: 1px solid #262626;
+            border-radius: 6px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .obs-card-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--orange);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #222;
+            padding-bottom: 4px;
+        }
+        .obs-metric-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: #ccc;
+            padding: 2px 0;
+        }
+        .obs-metric-row strong {
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .medallion-bar {
+            background: #161616;
+            border: 1px solid #2c2c2c;
+            border-radius: 6px;
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.68rem;
+        }
+        .medallion-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+        }
+        .gate-pill {
+            background: rgba(255, 214, 0, 0.15);
+            border: 1px solid var(--yellow);
+            color: var(--yellow);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.66rem;
+            font-weight: 800;
+        }
+
+        /* CONTRACT MODAL */
+        .contract-modal {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.82);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        .contract-modal.visible { display: flex; }
+        .contract-box {
+            width: 680px;
+            max-height: 80vh;
+            background: #141414;
+            border: 1px solid var(--orange);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .contract-pre {
+            background: #0b0b0b;
+            border: 1px solid #262626;
+            padding: 14px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #00e676;
+            overflow-y: auto;
+            max-height: 55vh;
+            white-space: pre-wrap;
+        }
+
+        /* FOOTER */
+        .footer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 35px;
+            background-color: #111;
+            border-top: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 0.65rem;
+            color: #666;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .sync-status {
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* CONTROLS (Hidden visually but accessible for recording/prints - Sprint 3 pattern) */
+        .control-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 200;
+            opacity: 0; /* Totalmente invisível por padrão para prints perfeitos */
+            transition: opacity 0.3s;
+        }
+        .control-panel:hover { opacity: 1; }
+        .control-btn {
+            background: #222;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 5px 10px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            border-radius: 4px;
+            text-align: left;
+        }
+        .control-btn:hover {
+            background: #444;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BARRA DE CENÁRIOS (SPRINT 2, 3 e 4) -->
+    <div class="control-panel">
+        <button class="control-btn" onclick="simular('normal')">1. Normal</button>
+        <button class="control-btn" onclick="simular('anomalia')">2. Anomalia (Threshold)</button>
+        <button class="control-btn" onclick="simular('breaker')">3. Circuit Breaker</button>
+        <button class="control-btn" onclick="simular('rag')">4. Assistente RAG (Sprint 4)</button>
+        <button class="control-btn" onclick="simular('observabilidade')">5. Observabilidade & SLOs (Sprint 4)</button>
+        <button class="control-btn" onclick="toggleBreakingBanner()">6. Banner Major / Rollback</button>
+    </div>
+
+    <div class="browser-window">
+        <!-- BANNER DE RUPTURA (GESTÃO DE MUDANÇAS MAJOR) -->
+        <div class="breaking-banner" id="breaking-banner">
+            <div>
+                <span class="breaking-badge">BREAKING CHANGE — MAJOR v2.0.0</span>
+                Alteração estrutural no cálculo de RUL e Baseline Dinâmico (ISO 10816: Limiar Crítico &gt; 4.5 mm/s com Debounce de 180s). Canary Deploy: 10% Setor Sul.
+            </div>
+            <button class="btn-rollback" onclick="executarRollback()">
+                <i class="fa-solid fa-rotate-left"></i> Executar Rollback (YAML v1.0.0 / ML v1.4.2)
+            </button>
+        </div>
+
+        <!-- HEADER -->
+        <header>
+            <div class="logo-group">
+                <div class="logo">
+                    <i class="fa-solid fa-cube logo-icon"></i> FORZY <span>TWIN ENGINE</span>
+                </div>
+                <div class="changelog-pill" onclick="toggleModalContrato()" title="Clique para inspecionar o Metric Contract YAML e Changelog">
+                    <i class="fa-solid fa-code-branch"></i> v2.1.0 — Changelog YAML
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="security-pill">
+                    <i class="fa-solid fa-shield-halved" style="color: var(--green);"></i>
+                    OIDC/SAML Ativo &bull; Vault Secrets &bull; Back-end RBAC
+                </div>
+                <div class="rbac-container">
+                    <div>PERFIL (RBAC):</div>
+                    <select class="rbac-select" id="rbac-select" onchange="atualizarPerfilRBAC()">
+                        <option value="tecnico">Técnico de Operação (Operacional)</option>
+                        <option value="gestor">Gestor de Planta (Tático / KPIs)</option>
+                        <option value="auditor">Auditor de Seg. / Qual. (Compliance)</option>
+                        <option value="ti">Administrador de TI (Infra / IAM)</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            
+            <!-- LEFT PANEL -->
+            <div class="left-panel">
+                <h1 class="asset-title">Motor de Exaustão</h1>
+                <p class="asset-location"><i class="fa-solid fa-location-dot"></i> Planta Principal - Setor Sul</p>
+                
+                <div><span class="tag-orange">TAG: MOT-EX-01</span></div>
+                
+                <div class="panel-header">
+                    TELEMETRIA IOT EM TEMPO REAL
+                </div>
+                
+                <div class="telemetry-item" id="tel-vib">
+                    <span><i class="fa-solid fa-wave-square"></i> Vibração (RMS)</span>
+                    <strong id="val-vib">2.1 mm/s</strong>
+                </div>
+                <div class="telemetry-item" id="tel-temp">
+                    <span><i class="fa-solid fa-temperature-half"></i> Temperatura</span>
+                    <strong id="val-temp">65 °C</strong>
+                </div>
+                <div class="telemetry-item" id="tel-conn">
+                    <span><i class="fa-solid fa-wifi"></i> Conexão</span>
+                    <strong style="color: var(--green);" id="val-conn">Estável</strong>
+                </div>
+
+                <div class="info-box" id="gov-info-box">
+                    <i class="fa-solid fa-circle-info" style="margin-right: 5px;"></i> Governança: D+0: Real-Time / Confiança Preditiva: <span id="val-conf">98%</span><br>
+                    Dado recebido via Edge Gateway GTW-02.<br>
+                    Modelo ML: <strong>Forzy_VibNet_v2.1</strong>
+                </div>
+
+                <button class="btn-contrato" onclick="toggleModalContrato()">
+                    <i class="fa-regular fa-file-lines"></i> Ver Contrato do Dado (YAML v2.1.0)
+                </button>
+            </div>
+
+            <!-- CENTER PANEL -->
+            <div class="center-panel">
+                <div class="map-header" id="map-header-title">
+                    <i class="fa-solid fa-map"></i> GÊMEO DIGITAL - MAPEAMENTO ESPACIAL (SETOR SUL)
+                </div>
+                
+                <div id="map-zoom-controls" style="position: absolute; top: 20px; right: 20px; display: flex; flex-direction: column; gap: 5px; z-index: 5;">
+                    <div style="background: #111; border: 1px solid #333; color: #aaa; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; border-radius: 4px; cursor: pointer;"><i class="fa-solid fa-plus"></i></div>
+                    <div style="background: #111; border: 1px solid #333; color: #aaa; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; border-radius: 4px; cursor: pointer;"><i class="fa-solid fa-minus"></i></div>
+                    <div style="background: #111; border: 1px solid #333; color: #aaa; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; border-radius: 4px; cursor: pointer; margin-top: 10px;"><i class="fa-solid fa-compass"></i></div>
+                </div>
+
+                <div class="machine-box box-a">MÁQUINA A</div>
+                <div class="machine-box box-esteira">ESTEIRA PRINCIPAL</div>
+
+                <div class="connecting-line" id="conn-line"></div>
+
+                <div class="motor-icon-container">
+                    <div class="motor-icon" id="motor-icon">
+                        <i class="fa-solid fa-fan"></i>
+                    </div>
+                    <div class="motor-label">MOT-EX-01</div>
+                </div>
+
+                <div class="alert-popup" id="alert-box">
+                    <div class="alert-popup-title" id="alert-title">
+                        <i class="fa-solid fa-triangle-exclamation"></i> ALERTA CRÍTICO / JUSTIFICATIVA
+                    </div>
+                    <div class="alert-popup-desc" id="alert-desc">
+                        Vibração atual (15,0 mm/s) excede em 233% o limite crítico ISO 10816 (4,5 mm/s) há mais de 3 min (debounce). OS Urgente gerada via RPA.
+                    </div>
+                    <div class="badges-row">
+                        <div class="badge-box badge-green" id="badge-1">
+                            <i class="fa-solid fa-check"></i> DADO VALIDADO POR<br>HUMANO
+                        </div>
+                        <div class="badge-box badge-grey" id="badge-2">
+                            <i class="fa-solid fa-sliders"></i> BASELINE DINÂMICO<br>ISO 10816
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SPRINT 4: PAINEL DE OBSERVABILIDADE E SLOs -->
+                <div class="obs-overlay" id="obs-overlay">
+                    <div class="obs-denied-box" id="obs-denied-box">
+                        <i class="fa-solid fa-ban" style="font-size:1.8rem; margin-bottom:8px; display:block;"></i>
+                        <strong>ACESSO BLOQUEADO NO BACK-END (HTTP 403 — RBAC)</strong><br>
+                        O perfil <em>Técnico de Operação</em> não tem permissão para visualizar logs globais de auditoria, métricas de segurança OIDC/SAML ou controles de Rollback/CI-CD.<br>
+                        <span style="color:#aaa; font-size:0.72rem;">Selecione <strong>Administrador de TI (Infra / IAM)</strong> no seletor RBAC acima.</span>
+                    </div>
+                    <div id="obs-authorized-content" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+                    <div class="slo-strip">
+                        <div class="slo-card">
+                            <div class="slo-label">SLO 1: Freshness (D+0)</div>
+                            <div class="slo-val">1.2 s</div>
+                            <div class="slo-target">Meta Industrial: p99 &le; 5.0 s</div>
+                        </div>
+                        <div class="slo-card">
+                            <div class="slo-label">SLO 2: Completude</div>
+                            <div class="slo-val">99.8%</div>
+                            <div class="slo-target">Meta Janela 3m: &ge; 99.5%</div>
+                        </div>
+                        <div class="slo-card">
+                            <div class="slo-label">SLO 3: Precisão Preditiva</div>
+                            <div class="slo-val">98.6%</div>
+                            <div class="slo-target">Falsos Positivos: 1.4% (Meta &lt; 2%)</div>
+                        </div>
+                        <div class="slo-card" style="border-color: var(--orange);">
+                            <div class="slo-label">SLO 4: Disponibilidade &amp; Budget</div>
+                            <div class="slo-val" style="color: var(--orange);">99.94%</div>
+                            <div class="slo-target">Error Budget Consumido: <strong>38% (16.4m / 43.2m)</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="medallion-bar">
+                        <div class="medallion-step" style="color: #cd7f32;">
+                            <i class="fa-solid fa-database"></i> BRONZE: JSON IoT Bruto (GTW-02) + Fotos OCR
+                        </div>
+                        <i class="fa-solid fa-arrow-right" style="color: #555;"></i>
+                        <div class="gate-pill">
+                            <i class="fa-solid fa-filter-circle-xmark"></i> 1º QUALITY GATE: Schema + NTP + Temp [5..250°C] + OCR &ge; 80%
+                        </div>
+                        <i class="fa-solid fa-arrow-right" style="color: #555;"></i>
+                        <div class="medallion-step" style="color: #c0c0c0;">
+                            <i class="fa-solid fa-table"></i> SILVER: ISO 10816 + Debounce 3m
+                        </div>
+                        <i class="fa-solid fa-arrow-right" style="color: #555;"></i>
+                        <div class="medallion-step" style="color: var(--yellow);">
+                            <i class="fa-solid fa-crown"></i> GOLD: RUL + KPIs + Vector KB (RAG)
+                        </div>
+                    </div>
+
+                    <div class="obs-grid-4">
+                        <div class="obs-card">
+                            <div class="obs-card-title">
+                                <span>1. Dimensão de Uso (Adoção &amp; HITL)</span>
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div class="obs-metric-row"><span>Consultas ao Assistente RAG (Turno):</span> <strong>142 queries</strong></div>
+                            <div class="obs-metric-row"><span>Taxa de Aceitação de Recomendações:</span> <strong style="color:var(--green);">89.4% (Aceitas)</strong></div>
+                            <div class="obs-metric-row"><span>Sobrescritas por Informação Tácita:</span> <strong style="color:var(--yellow);">12 eventos</strong></div>
+                            <div class="obs-metric-row"><span>Ordens de Serviço Abertas via RPA:</span> <strong>19 OS auditadas</strong></div>
+                        </div>
+
+                        <div class="obs-card">
+                            <div class="obs-card-title">
+                                <span>2. Dimensão de Performance (Latência &amp; Deploy)</span>
+                                <i class="fa-solid fa-gauge-high"></i>
+                            </div>
+                            <div class="obs-metric-row"><span>Latência de Ingestão Edge (GTW-02):</span> <strong>12 ms (Retry Backoff OK)</strong></div>
+                            <div class="obs-metric-row"><span>Inferência ML (Forzy_VibNet_v2.1):</span> <strong>44 ms</strong></div>
+                            <div class="obs-metric-row"><span>Tempo de Resposta RAG (TTFT):</span> <strong>610 ms</strong></div>
+                            <div class="obs-metric-row"><span>Estratégia de Release Ativa:</span> <strong style="color:var(--green);">Canary Deploy (10% Setor Sul)</strong></div>
+                        </div>
+
+                        <div class="obs-card">
+                            <div class="obs-card-title">
+                                <span>3. Dimensão de Integridade (Quality Gate &amp; Drift)</span>
+                                <i class="fa-solid fa-check-double"></i>
+                            </div>
+                            <div class="obs-metric-row"><span>Pacotes Retidos no 1º Quality Gate (DLQ):</span> <strong style="color:var(--yellow);">14 pacotes (0.18%)</strong></div>
+                            <div class="obs-metric-row"><span>Regra Postmortem (CB-04 &le; 5&deg;C / Flatline):</span> <strong style="color:var(--green);">Ativa / Monitorando</strong></div>
+                            <div class="obs-metric-row"><span>Data Drift (Vibração RMS vs Baseline):</span> <strong>PSI = 0.04 (Estável)</strong></div>
+                            <div class="obs-metric-row"><span>Regressão contra Golden Dataset:</span> <strong style="color:var(--green);">F1 = 0.96 (Aprovado)</strong></div>
+                        </div>
+
+                        <div class="obs-card">
+                            <div class="obs-card-title">
+                                <span>4. Dimensão de Segurança (Zero Trust &amp; RBAC)</span>
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <div class="obs-metric-row"><span>Bloqueios de Escopo RBAC no Back-end:</span> <strong style="color:var(--red);">3 tentativas barradas</strong></div>
+                            <div class="obs-metric-row"><span>Autenticação Delegada (OIDC / SAML):</span> <strong style="color:var(--green);">100% Tokens Válidos</strong></div>
+                            <div class="obs-metric-row"><span>Varredura de Segredos (CI/CD &amp; Logs):</span> <strong style="color:var(--green);">0 Vazamentos (Vault OK)</strong></div>
+                            <div class="obs-metric-row"><span>Respostas RAG sem Fonte (Bloqueadas):</span> <strong>2 enviadas p/ Handoff</strong></div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                
+                <div class="footer-bar">
+                    <div>ENGINE: WEBGL V2.1 &nbsp;&bull;&nbsp; LATÊNCIA: 12MS &nbsp;&bull;&nbsp; PIPELINE: MEDALLION LAKEHOUSE</div>
+                    <div class="sync-status"><i class="fa-solid fa-circle" style="font-size: 6px;"></i> SYNC NTP ATIVO &bull; QUALITY GATE BRONZE&rarr;SILVER OK</div>
+                </div>
+            </div>
+
+            <!-- SPRINT 4: PAINEL LATERAL DO ASSISTENTE CONVERSACIONAL RAG -->
+            <div class="rag-panel" id="rag-panel">
+                <div class="rag-header">
+                    <div class="rag-title">
+                        <i class="fa-solid fa-robot" style="color: var(--orange);"></i>
+                        FORZY RAG ASSISTANT
+                    </div>
+                    <span class="rag-sec-badge">RBAC BACK-END ENFORCED</span>
+                </div>
+
+                <div class="rag-body">
+                    <div class="chat-msg-user" id="rag-user-q1">
+                        Qual o procedimento para o alerta crítico do MOT-EX-01 (15 mm/s e 85 °C)? Posso ver também o custo financeiro de parada da planta?
+                    </div>
+
+                    <div class="rbac-block-alert" id="rag-rbac-alert">
+                        <i class="fa-solid fa-ban"></i> <strong>FILTRO RBAC BACK-END (HTTP 403 - CAMADA GOLD):</strong> O perfil <em>Técnico de Operação</em> não possui permissão para recuperar projeções financeiras de paralisação. Exibindo exclusivamente diagnóstico técnico do Setor Sul.
+                    </div>
+
+                    <div class="chat-msg-bot">
+                        <strong>Diagnóstico Assistido (Troubleshooting):</strong><br>
+                        A leitura sustentada de <strong>15 mm/s RMS</strong> (acima do limite crítico de 4.5 mm/s por mais de 3 min) combinada a <strong>85 °C</strong> indica fadiga severa no rolamento dianteiro (6314-C3) por desalinhamento de eixo. Recomenda-se alívio de carga e substituição do rolamento via OS Urgente.
+
+                        <div class="citation-box">
+                            <strong><i class="fa-solid fa-book-bookmark"></i> Citação Obrigatória de Fonte (Grounding):</strong>
+                            &bull; <b>Documento:</b> Manual Técnico WEG Linha W22 (ID: <code>DOC-WEG-W22-v3.2</code>)<br>
+                            &bull; <b>Seção:</b> Cap. 4.2 — Limites de Vibração (ISO 10816) e Lubrificação (p. 28)<br>
+                            &bull; <b>Dado Operacional Motivador (D+0):</b> Vibração = 15.0 mm/s | Temp = 85.0 °C (GTW-02)
+                        </div>
+
+                        <div class="raci-tag-row">
+                            <span class="raci-pill"><b>R (Execução):</b> Técnico de Operação</span>
+                            <span class="raci-pill"><b>R (Registro OS):</b> Bot RPA (Sup: Admin TI)</span>
+                            <span class="raci-pill"><b>A (Aprovação):</b> Gestor de Planta</span>
+                        </div>
+
+                        <div class="hitl-actions">
+                            <button class="btn-hitl accept active" id="btn-dec-acc" onclick="registrarDecisaoOperador('ACCEPTED')">
+                                &check; Aceitar (Confirmar OS)
+                            </button>
+                            <button class="btn-hitl reject" id="btn-dec-rej" onclick="registrarDecisaoOperador('REJECTED_TACIT_NOISE')">
+                                &times; Rejeitar (Ruído Tácito)
+                            </button>
+                            <button class="btn-hitl escalate" id="btn-dec-esc" onclick="registrarDecisaoOperador('ESCALATED_TO_HUMAN_REVIEW')">
+                                &#9873; Escalar Revisão
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- LOG DE AUDITORIA DO ASSISTENTE (DICIONÁRIO DE RASTREABILIDADE) -->
+                    <div class="audit-log-box">
+                        <div class="audit-log-title">
+                            <span>LOG IMUTÁVEL DE AUDITORIA RAG</span>
+                            <span>NTP SYNC</span>
+                        </div>
+                        trace_id: "trc-9f82a104-b7e3-44c1"<br>
+                        user_role_pseudo: "<span id="log-role-hash">role_tech_op#884a2f</span>"<br>
+                        timestamp_ntp: "2026-11-04T17:32:10Z"<br>
+                        retrieved_chunks: ["DOC-WEG-W22-v3.2 | Seção 4.2, p. 28"]<br>
+                        llm_and_kb_version: "Forzy_RAG_Engine_v1.2 | KB_WEG_Manuals_2026.11"<br>
+                        ml_model_version: "Forzy_VibNet_v2.1 (conf: 98%)"<br>
+                        operator_decision: "<strong style="color:var(--green);" id="log-decision">ACCEPTED</strong>"
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL DO CONTRATO DE MÉTRICAS (YAML VERSIONADO) -->
+        <div class="contract-modal" id="contract-modal">
+            <div class="contract-box">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="color:var(--orange); font-size:0.9rem;"><i class="fa-solid fa-file-code"></i> metric_contract.yaml — Versionamento Semântico (v2.1.0)</strong>
+                    <button class="control-btn" onclick="toggleModalContrato()">Fechar &times;</button>
+                </div>
+                <div class="contract-pre">apiVersion: governance.forzy.io/v2
+kind: MetricContract
+metadata:
+  contract_id: MC-MOT-EX-01
+  version: "2.1.0" # SemVer: MAJOR.MINOR.PATCH
+  target_asset: MOT-EX-01 (Edge Gateway GTW-02)
+  models:
+    ocr: Forzy_OCR_v1.4
+    predictive_ml: Forzy_VibNet_v2.1
+    rag_engine: Forzy_RAG_Engine_v1.2 (KB_WEG_Manuals_2026.11)
+
+metrics:
+  vibration_rms:
+    normal: "&lt; 2.8 mm/s"
+    warning: "2.8 - 4.5 mm/s"
+    critical: "&gt; 4.5 mm/s (Debounce: 180s -> Dispara RPA OS Urgente)"
+  frame_temperature:
+    normal: "&lt; 75 °C"
+    warning: "75 - 90 °C"
+    critical: "&gt; 90 °C"
+  bearing_acceleration:
+    normal: "&lt; 0.5 g"
+    critical: "&gt; 1.0 g"
+
+circuit_breaker:
+  confidence_threshold: 0.80
+  triggers:
+    - CB-01_Spike (&gt; 40 °C em &lt;= 2s)
+    - CB-02_LowConfidence (conf &lt; 0.80)
+    - CB-03_SensorDivergence (vib &gt; 4.5 sem delta corrente/temp)
+    - CB-04_ZeroValueFlatline (temp &lt;= 5.0 °C ou leitura constante 60s)
+
+changelog:
+  - v2.1.0 (MINOR): Governança RAG (RBAC back-end + citação WEG) e regra CB-04 (&lt;= 5.0 °C / flatline 60s) pós-Postmortem.
+  - v2.0.0 (MAJOR): Baseline Dinâmico ISO 10816 + Circuit Breaker e Handoff Tácito.
+  - v1.0.0 (MAJOR): Fundação RBAC, Cadeia D-I-C-I e Traceability OCR.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cenarioAtual = 'rag';
+
+        function setBadges(mode) {
+            const b1 = document.getElementById('badge-1');
+            const b2 = document.getElementById('badge-2');
+            if (mode === 'breaker') {
+                b1.className = 'badge-box badge-yellow';
+                b1.innerHTML = '<i class="fa-solid fa-hand"></i> ANÁLISE TÁCITA<br>REQUERIDA';
+                b2.className = 'badge-box badge-grey';
+                b2.innerHTML = '<i class="fa-solid fa-cloud"></i> CADASTRO IA<br>(EM QUARENTENA)';
+            } else {
+                b1.className = 'badge-box badge-green';
+                b1.innerHTML = '<i class="fa-solid fa-check"></i> DADO VALIDADO POR<br>HUMANO';
+                b2.className = 'badge-box badge-grey';
+                b2.innerHTML = '<i class="fa-solid fa-sliders"></i> BASELINE DINÂMICO<br>ISO 10816';
+            }
+        }
+
+        function resetStyles() {
+            document.getElementById('tel-vib').className = 'telemetry-item';
+            document.getElementById('tel-temp').className = 'telemetry-item';
+            document.getElementById('tel-conn').className = 'telemetry-item';
+            
+            document.getElementById('motor-icon').className = 'motor-icon';
+            document.getElementById('alert-box').className = 'alert-popup';
+            document.getElementById('conn-line').className = 'connecting-line';
+            document.getElementById('rag-panel').className = 'rag-panel';
+            document.getElementById('obs-overlay').className = 'obs-overlay';
+            document.getElementById('breaking-banner').className = 'breaking-banner';
+            document.getElementById('map-zoom-controls').style.display = 'flex';
+            
+            document.getElementById('map-header-title').innerHTML = '<i class="fa-solid fa-map"></i> GÊMEO DIGITAL - MAPEAMENTO ESPACIAL (SETOR SUL)';
+            document.getElementById('val-vib').innerHTML = '2.1 mm/s';
+            document.getElementById('val-temp').innerHTML = '65 &deg;C';
+            document.getElementById('val-conn').innerHTML = 'Est&aacute;vel';
+            document.getElementById('val-conn').style.color = 'var(--green)';
+            document.getElementById('val-conf').innerHTML = '98%';
+            setBadges('validated');
+        }
+
+        function simular(cenario) {
+            cenarioAtual = cenario;
+            resetStyles();
+            
+            if (cenario === 'anomalia') {
+                document.getElementById('rbac-select').value = 'tecnico';
+                document.getElementById('val-vib').innerHTML = '15.0 mm/s';
+                document.getElementById('val-temp').innerHTML = '85 &deg;C';
+                
+                document.getElementById('tel-vib').className = 'telemetry-item alert-red';
+                document.getElementById('motor-icon').className = 'motor-icon alert-red';
+                document.getElementById('conn-line').className = 'connecting-line alert-red';
+                
+                const alertBox = document.getElementById('alert-box');
+                alertBox.className = 'alert-popup visible alert-red';
+                document.getElementById('alert-title').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ALERTA CRÍTICO / JUSTIFICATIVA';
+                document.getElementById('alert-desc').innerText = 'Vibração atual (15,0 mm/s) excede em 233% o limite crítico ISO 10816 (4,5 mm/s) há mais de 3 min (debounce). OS Urgente gerada via RPA.';
+                setBadges('validated');
+                
+            } else if (cenario === 'breaker') {
+                document.getElementById('rbac-select').value = 'tecnico';
+                document.getElementById('val-vib').innerHTML = 'ERR NaN';
+                document.getElementById('val-temp').innerHTML = '450 &deg;C';
+                document.getElementById('val-conn').innerHTML = 'Inst&aacute;vel';
+                document.getElementById('val-conn').style.color = 'var(--yellow)';
+                document.getElementById('val-conf').innerHTML = '42%';
+                
+                document.getElementById('tel-temp').className = 'telemetry-item alert-yellow';
+                document.getElementById('tel-vib').className = 'telemetry-item alert-yellow';
+                document.getElementById('motor-icon').className = 'motor-icon alert-yellow';
+                document.getElementById('conn-line').className = 'connecting-line alert-yellow';
+                
+                const alertBox = document.getElementById('alert-box');
+                alertBox.className = 'alert-popup visible alert-yellow';
+                document.getElementById('alert-title').innerHTML = '<i class="fa-solid fa-hand"></i> CIRCUIT BREAKER / HANDOFF HUMANO';
+                document.getElementById('alert-desc').innerText = 'Incerteza: Leitura termodinâmica impossível. Confiança Preditiva (42%) < 80%. Autonomia da IA e RPA suspensos. Requer Análise Tácita.';
+                setBadges('breaker');
+
+            } else if (cenario === 'rag') {
+                document.getElementById('rbac-select').value = 'tecnico';
+                document.getElementById('val-vib').innerHTML = '15.0 mm/s';
+                document.getElementById('val-temp').innerHTML = '85 &deg;C';
+                document.getElementById('tel-vib').className = 'telemetry-item alert-red';
+                document.getElementById('motor-icon').className = 'motor-icon alert-red';
+                document.getElementById('conn-line').className = 'connecting-line alert-red';
+
+                const alertBox = document.getElementById('alert-box');
+                alertBox.className = 'alert-popup visible alert-red';
+                document.getElementById('alert-title').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ALERTA CRÍTICO / TROUBLESHOOTING RAG';
+                document.getElementById('alert-desc').innerText = 'Vibração (15,0 mm/s) acima do contrato ISO 10816 (4,5 mm/s). Assistente RAG acionado com citação obrigatória WEG.';
+                setBadges('validated');
+
+                document.getElementById('rag-panel').className = 'rag-panel visible';
+
+            } else if (cenario === 'observabilidade') {
+                document.getElementById('rbac-select').value = 'ti';
+                document.getElementById('map-header-title').innerHTML = '<i class="fa-solid fa-chart-line"></i> PAINEL DE OBSERVABILIDADE (4 DIMENSÕES), SLOs E ARQUITETURA MEDALLION';
+                document.getElementById('obs-overlay').className = 'obs-overlay visible';
+                document.getElementById('breaking-banner').className = 'breaking-banner visible';
+                document.getElementById('map-zoom-controls').style.display = 'none';
+            }
+            atualizarPerfilRBAC();
+        }
+
+        function registrarDecisaoOperador(decisao) {
+            if (document.getElementById('rbac-select').value === 'auditor') return;
+            document.getElementById('btn-dec-acc').classList.remove('active');
+            document.getElementById('btn-dec-rej').classList.remove('active');
+            document.getElementById('btn-dec-esc').classList.remove('active');
+
+            const logDecision = document.getElementById('log-decision');
+            logDecision.innerText = decisao;
+
+            if (decisao === 'ACCEPTED') {
+                document.getElementById('btn-dec-acc').classList.add('active');
+                logDecision.style.color = 'var(--green)';
+            } else if (decisao === 'REJECTED_TACIT_NOISE') {
+                document.getElementById('btn-dec-rej').classList.add('active');
+                logDecision.style.color = 'var(--yellow)';
+            } else {
+                document.getElementById('btn-dec-esc').classList.add('active');
+                logDecision.style.color = 'var(--red)';
+            }
+        }
+
+        function atualizarPerfilRBAC() {
+            const perfil = document.getElementById('rbac-select').value;
+            const alertBox = document.getElementById('rag-rbac-alert');
+            const roleHash = document.getElementById('log-role-hash');
+            const hitlBtns = [
+                document.getElementById('btn-dec-acc'),
+                document.getElementById('btn-dec-rej'),
+                document.getElementById('btn-dec-esc')
+            ];
+            const obsDenied = document.getElementById('obs-denied-box');
+            const obsContent = document.getElementById('obs-authorized-content');
+            const rollbackBtn = document.querySelector('.btn-rollback');
+
+            hitlBtns.forEach(btn => { if (btn) btn.disabled = (perfil === 'auditor'); });
+
+            if (cenarioAtual === 'observabilidade') {
+                const podeVerObs = (perfil === 'ti' || perfil === 'auditor');
+                obsDenied.className = podeVerObs ? 'obs-denied-box' : 'obs-denied-box visible';
+                obsContent.style.display = podeVerObs ? 'flex' : 'none';
+                if (rollbackBtn) rollbackBtn.style.display = (perfil === 'ti') ? 'flex' : 'none';
+            }
+
+            if (perfil === 'tecnico') {
+                roleHash.innerText = 'role_tech_op#884a2f';
+                alertBox.className = 'rbac-block-alert';
+                alertBox.innerHTML = '<i class="fa-solid fa-ban"></i> <strong>FILTRO RBAC BACK-END (HTTP 403 - CAMADA GOLD):</strong> O perfil <em>Técnico de Operação</em> não possui permissão para recuperar projeções financeiras de paralisação. Exibindo exclusivamente diagnóstico técnico do Setor Sul.';
+            } else if (perfil === 'gestor') {
+                roleHash.innerText = 'role_plant_mgr#319c04';
+                alertBox.className = 'rbac-block-alert rbac-ok';
+                alertBox.innerHTML = '<i class="fa-solid fa-check-circle" style="color:var(--green);"></i> <strong>ESCOPO TÁTICO AUTORIZADO (CAMADA GOLD):</strong> Acesso liberado a RUL e impacto financeiro (R$ 18.400/h parado). Bloqueado para configurações de infraestrutura IAM.';
+            } else if (perfil === 'auditor') {
+                roleHash.innerText = 'role_sec_audit#772e91';
+                alertBox.className = 'rbac-block-alert rbac-info';
+                alertBox.innerHTML = '<i class="fa-solid fa-eye"></i> <strong>ESCOPO AUDITORIA (READ-ONLY PLAYBACK):</strong> Recuperação restrita a logs imutáveis, versões de modelos e histórico de validação. Botões de escrita HITL/OS bloqueados no back-end.';
+            } else {
+                roleHash.innerText = 'role_it_admin#105f88';
+                alertBox.className = 'rbac-block-alert rbac-warn';
+                alertBox.innerHTML = '<i class="fa-solid fa-network-wired"></i> <strong>ESCOPO INFRAESTRUTURA TI:</strong> Recuperação restrita à telemetria do Edge Gateway GTW-02, latência WebGL, observabilidade e versionamento de pipeline. Dados financeiros de negócio ocultados.';
+            }
+        }
+
+        function toggleBreakingBanner() {
+            document.getElementById('breaking-banner').classList.toggle('visible');
+        }
+
+        function executarRollback() {
+            alert('ROLLBACK EXECUTADO COM SUCESSO: Ponteiro revertido para Forzy_VibNet_v1.4.2 e Contrato YAML v1.0.0 (ou v2.0.0 na reversão da MINOR v2.1.0). Equipe notificada.');
+            document.getElementById('breaking-banner').classList.remove('visible');
+        }
+
+        function toggleModalContrato() {
+            document.getElementById('contract-modal').classList.toggle('visible');
+        }
+
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const cenario = params.get('cenario') || 'rag';
+            simular(cenario);
+        };
+    </script>
+</body>
+</html>

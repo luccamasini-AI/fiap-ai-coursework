@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Relatório ABNT - Governança em IA e Business Analytics</title>
+<style>
+  /* Configuração Geral de Impressão e PDF - Padrão ABNT */
+  @page {
+    size: A4;
+    margin-top: 3cm;
+    margin-left: 3cm;
+    margin-bottom: 2cm;
+    margin-right: 2cm;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    text-align: justify;
+    color: #000;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Capa e Folha de Rosto */
+  .capa, .folha-rosto {
+    page-break-after: always;
+    text-align: center;
+    position: relative;
+    height: 24cm; /* aproximação de 1 página A4 */
+  }
+
+  .instituicao {
+    font-size: 12pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 0;
+  }
+
+  .autores {
+    font-size: 12pt;
+    margin-top: 3cm;
+  }
+
+  .titulo {
+    font-size: 14pt; /* ABNT pode ser 12 ou 14 em negrito */
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 5cm;
+  }
+
+  .subtitulo {
+    font-size: 12pt;
+    font-weight: bold;
+    margin-top: 0.5cm;
+  }
+
+  .cidade-ano {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    font-size: 12pt;
+  }
+
+  /* Detalhe da Folha de Rosto */
+  .nota-explicativa {
+    text-align: justify;
+    margin-left: 8cm;
+    margin-top: 3cm;
+    font-size: 10pt; /* Pode ser menor que 12pt na ABNT */
+    line-height: 1.0;
+  }
+
+  /* Corpo do Texto */
+  h1 {
+    font-size: 12pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 24pt;
+    margin-bottom: 12pt;
+    page-break-before: always;
+  }
+
+  h2 {
+    font-size: 12pt;
+    font-weight: bold;
+    margin-top: 18pt;
+    margin-bottom: 12pt;
+  }
+
+  h3 {
+    font-size: 12pt;
+    font-weight: bold;
+    font-style: italic;
+    margin-top: 18pt;
+    margin-bottom: 12pt;
+  }
+
+  p {
+    text-indent: 1.25cm;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .sem-recuo {
+    text-indent: 0;
+  }
+
+  /* Listas */
+  ul {
+    list-style-type: disc;
+    margin-top: 12pt;
+    margin-bottom: 12pt;
+    padding-left: 2.5cm; /* Alinhamento padrão com o texto na ABNT */
+  }
+  
+  ul li {
+    text-indent: 0;
+    margin-bottom: 6pt;
+  }
+
+  /* Sumário */
+  .sumario-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6pt;
+    text-indent: 0;
+  }
+  
+  .sumario-titulo {
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+
+  /* Ajuste para não quebrar tabelas/listas feio na impressão */
+  .no-break {
+    page-break-inside: avoid;
+  }
+</style>
+</head>
+<body>
+
+  <!-- CAPA -->
+  <div class="capa">
+    <div class="instituicao">
+      FIAP<br>
+      TECNOLOGIA EM INTELIGÊNCIA ARTIFICIAL
+    </div>
+    
+    <div class="autores">
+      BERNARDO BRAGA PEROBELI<br>
+      IGOR PAIXÃO SARAK<br>
+      LUCCA PHELIPE MASINI
+    </div>
+
+    <div class="titulo">
+      GLOBAL SOLUTION 1 SEMESTRE 2026<br>
+      <span class="subtitulo">GOVERNANÇA EM IA E BUSINESS ANALYTICS</span>
+    </div>
+
+    <div class="cidade-ano">
+      SÃO PAULO - SP<br>
+      2026
+    </div>
+  </div>
+
+  <!-- FOLHA DE ROSTO -->
+  <div class="folha-rosto">
+    <div class="autores" style="margin-top:0;">
+      BERNARDO BRAGA PEROBELI<br>
+      IGOR PAIXÃO SARAK<br>
+      LUCCA PHELIPE MASINI
+    </div>
+
+    <div class="titulo" style="margin-top: 4cm;">
+      GLOBAL SOLUTION 1 SEMESTRE 2026<br>
+      <span class="subtitulo">GOVERNANÇA EM IA E BUSINESS ANALYTICS</span>
+    </div>
+
+    <div class="nota-explicativa">
+      Relatório técnico de projeto apresentado como requisito para a avaliação da disciplina de Governança em IA e Business Analytics, integrante do escopo da Global Solution do curso de Tecnologia em Inteligência Artificial da FIAP.
+    </div>
+
+    <div class="cidade-ano">
+      SÃO PAULO - SP<br>
+      2026
+    </div>
+  </div>
+
+  <!-- SUMÁRIO -->
+  <h1>Sumário</h1>
+  <div class="sem-recuo">
+    <div class="sumario-item"><span class="sumario-titulo">1 INTRODUÇÃO</span> <span>3</span></div>
+    <div class="sumario-item"><span class="sumario-titulo">2 INTEGRAÇÃO DOS MÓDULOS E DESENVOLVIMENTO</span> <span>3</span></div>
+    <div class="sumario-item"><span style="margin-left: 1cm;">2.1 IoT & Physical Computing (AstroAgro Sentinel)</span> <span>4</span></div>
+    <div class="sumario-item"><span style="margin-left: 1cm;">2.2 Cluster Computing & Neuromorphic (NeuroSpace Alert)</span> <span>4</span></div>
+    <div class="sumario-item"><span style="margin-left: 1cm;">2.3 Visão Computacional</span> <span>4</span></div>
+    <div class="sumario-item"><span style="margin-left: 1cm;">2.4 Computação Quântica & IA</span> <span>5</span></div>
+    <div class="sumario-item"><span style="margin-left: 1cm;">2.5 AI for RPA</span> <span>5</span></div>
+    <div class="sumario-item"><span style="margin-left: 1cm;">2.6 NLP & Chatbots</span> <span>5</span></div>
+    <div class="sumario-item"><span style="margin-left: 1cm;">2.7 Generative AI</span> <span>6</span></div>
+    <div class="sumario-item"><span style="margin-left: 1cm;">2.8 Front End</span> <span>6</span></div>
+    <div class="sumario-item"><span style="margin-left: 1cm;">2.9 Governança e Validação Arquitetural</span> <span>6</span></div>
+    <div class="sumario-item"><span class="sumario-titulo">3 CONCLUSÃO</span> <span>7</span></div>
+    <div class="sumario-item"><span class="sumario-titulo">4 LINKS DE REFERÊNCIA</span> <span>8</span></div>
+  </div>
+
+  <!-- INTRODUÇÃO -->
+  <h1>1 Introdução</h1>
+  <p>O presente documento consolida o projeto desenvolvido para a Global Solution do primeiro semestre de 2026. O tema central aborda a Indústria Espacial, com o objetivo de criar soluções de arquitetura de software e hardware capazes de aplicar as demandas de exploração espacial a cenários sustentáveis reais do nosso planeta.</p>
+  <p>Diante desse cenário, a nossa abordagem técnica estruturou o sistema em um modelo de microsserviços. Decidimos separar cada área de domínio – desde a captura de sensores na borda até algoritmos quânticos na nuvem – para evitar acoplamento de código e facilitar as integrações. Ao segmentar as áreas, garantimos a manutenibilidade e a especialização das tecnologias envolvidas.</p>
+  <p>Este relatório tem a função de detalhar a contribuição de cada uma das oito disciplinas técnicas do curso, explicando as responsabilidades dos módulos. Por fim, aplicamos a disciplina de Governança em IA como elo final, assegurando que toda a arquitetura faça sentido sob o ponto de vista de dados e aplicabilidade de negócio.</p>
+
+  <!-- DESENVOLVIMENTO -->
+  <h1>2 Integração dos Módulos e Desenvolvimento</h1>
+  <p>A seguir, descrevemos o papel e o fluxo de integração de cada disciplina para o funcionamento da plataforma proposta.</p>
+
+  <h2>2.1 IoT & Physical Computing (AstroAgro Sentinel)</h2>
+  <p>O ponto de partida do sistema acontece na camada de dispositivos físicos e sensores. Utilizamos componentes de Internet das Coisas (IoT) focados no monitoramento de condições extremas. A estrutura física capta variáveis de solo e clima em tempo real por meio de sensores que operam em conjunto com microcontroladores (como a arquitetura ESP32).</p>
+  <p>Esses dados de borda são pré-processados e organizados utilizando fluxos construídos no Node-RED. Dessa maneira, as métricas ambientais obtidas diretamente do solo são tratadas e enviadas para o restante da nossa estrutura na nuvem. A etapa de IoT é a fornecedora principal de dados empíricos para que as outras áreas do sistema tomem decisões de irrigação e manutenção de forma autônoma e programada.</p>
+
+  <h2>2.2 Cluster Computing & Neuromorphic (NeuroSpace Alert)</h2>
+  <p>Em paralelo à camada IoT, lidamos com demandas de processamento de alto desempenho por meio de um protótipo de sensor neuromórfico baseado em arquitetura orientada a eventos. O diferencial técnico desta etapa é a eficiência energética; como a exploração espacial e cenários de satélite exigem baixíssimo consumo de energia, a abordagem neuromórfica garante o menor custo elétrico ao transferir dados na rede.</p>
+  <p>O processamento não é constante e linear; o cluster acorda apenas diante da ocorrência de um evento, transmitindo o pulso (spiking) para os painéis gerenciais e bancos de dados.</p>
+
+  <h2>2.3 Visão Computacional</h2>
+  <p>Na camada de observação por satélite, implementamos algoritmos de Visão Computacional com uma arquitetura focada na mobilidade, mais especificamente o modelo MobileNetV2 treinado via aprendizado de transferência. O principal objetivo prático desta disciplina é realizar o rastreamento e a classificação precisa de focos de incêndio florestal a partir de imagens topográficas.</p>
+  <p>As inferências geradas pelas imagens retornam mapas de calor e coordenadas que alimentam a base de dados principal. Isso garante que qualquer anomalia de temperatura ou visualização de queima florestal seja imediatamente catalogada para a construção de relatórios automáticos pelo time de dados.</p>
+
+  <h2>2.4 Computação Quântica & IA</h2>
+  <p>Visando resolver problemas de otimização pesada não supridos por sistemas clássicos, aplicamos algoritmos quânticos para calcular e prever a vida útil de rotores e componentes de engenharia de satélites ou equipamentos. Para esta implementação, usamos um estimador base de Quantum Support Vector Machine.</p>
+  <p>Consumindo uma base de dados complexa de degradação e ruído, o ambiente quântico foca em criar um histórico de manutenção preditiva extremamente assertivo. A saída deste processamento gera as métricas críticas de sobrevida para os equipamentos associados, integrando-se diretamente com o fluxo de relatórios finais.</p>
+
+  <h2>2.5 AI for RPA</h2>
+  <p>Com todos os processos de monitoramento, visão e manutenção operando, existe um volume grande de dados brutos que precisa ser transformado em valor de negócio para gestores ou analistas de solo. A camada de automação de processos (RPA) atua como um robô extrator, consumindo de forma cronometrada a saída dos processamentos quânticos e de eventos.</p>
+  <p>Ao compilar esses dados, a rotina autônoma redige dossiês de avaliação e preenche planilhas automaticamente, removendo a necessidade de trabalho braçal. Isso resulta em entregas de relatórios PDF padronizados sempre que ocorre uma alteração grave nos sensores ou imagens registradas.</p>
+
+  <h2>2.6 NLP & Chatbots</h2>
+  <p>Buscando fornecer facilidade e agilidade para consultar a infraestrutura técnica sustentável, desenvolvemos um serviço de Recuperação e Geração Aumentada (RAG) utilizando um banco de dados vetorial para contexto estrito. Todo o acervo de manuais técnicos sobre redução de emissão de carbono e construções ecológicas foi inserido neste banco.</p>
+  <p>Assim que o usuário solicita uma informação técnica, o processamento de linguagem natural foca na precisão para resgatar a seção exata do documento sem adicionar invenções à resposta, o que mantém a formalidade das especificações de manutenção.</p>
+
+  <h2>2.7 Generative AI</h2>
+  <p>Ligada de forma direta à arquitetura de NLP, aplicamos modelos grandes de linguagem open source (com a capacidade de 70 bilhões de parâmetros) para consolidar e conversar ativamente com o material do banco vetorial. A diferença chave aqui é a sintaxe amigável, pois pegamos as consultas técnicas exatas do pipeline de NLP e usamos IA Generativa para entregar resumos práticos de engenharia.</p>
+  <p>Essas ferramentas são consumidas por meio de APIs modernas, gerando retornos e interações que podem ser chamadas em tempo real pelos gestores e engenheiros através da nossa interface de interação.</p>
+
+  <h2>2.8 Front End</h2>
+  <p>O último componente técnico da ponta operacional é a camada visual do Front End. Em vez de criar um site estático comum, usamos uma estrutura de dashboard dinâmico para abrigar a integração visual. Todas as inferências geradas pela Visão Computacional, os acionamentos captados pelo painel de IoT e a janela de chat do NLP estão renderizados aqui.</p>
+  <p>O painel funciona como o hub de orquestração do operador humano. Se houver um alerta reportado pelas camadas anteriores, a aplicação de Front End notifica a interface gráfica, centralizando toda a visualização tática para a operação cotidiana do negócio sustentável.</p>
+
+  <h2>2.9 Governança e Validação Arquitetural</h2>
+  <p>A disciplina de Governança atua neste momento de convergência. Ela valida o fluxo ponta a ponta descrito nas matérias anteriores, assegurando uma estrutura viável pautada na divisão de domínio. Por exemplo: a automação RPA atua sem conflitar com a Visão Computacional; o NLP restringe-se ao seu banco vetorial evitando alucinações; e os dados são populados limpidamente por fluxos de IoT e algoritmos quânticos.</p>
+  <p>A estrutura respeita a transparência. Não ocorreu nenhuma integração disfuncional no projeto; tudo fluiu de forma ética, exportando-se os processamentos para a interface do Front End de maneira segura.</p>
+
+  <!-- CONCLUSÃO -->
+  <h1>3 Conclusão</h1>
+  <p>Após integrar e validar as oito disciplinas, conseguimos estruturar uma base técnica sólida. O modelo de microsserviços provou ser uma escolha segura, pois permitiu o desenvolvimento isolado de cada tarefa antes da junção no painel final. Notamos que dividir a responsabilidade de processamento reduziu os possíveis travamentos que poderiam ocorrer se tudo fosse processado em um único código pesado.</p>
+  <p>Com essa arquitetura finalizada, compreendemos como a coleta de dados básicos no solo afeta as previsões complexas da rede, e como a inteligência artificial ajuda na limpeza e resumo dessas informações. O fluxo funciona bem do começo ao fim, demonstrando o uso prático de cada etapa e concluindo a nossa proposta de projeto com todos os requisitos estabelecidos.</p>
+
+  <!-- LINKS -->
+  <h1>4 Links de Referência</h1>
+  <ul style="text-align: left;">
+    <li><strong>Vídeo de Apresentação (Pitch Não Listado):</strong> <a href="https://youtu.be/YGPIi1pqx88" target="_blank">https://youtu.be/YGPIi1pqx88</a></li>
+    <li><strong>Repositório GitHub Consolidado:</strong> <a href="https://github.com/luccamasini-AI/GS-Governanca-IA-1S-2026" target="_blank">https://github.com/luccamasini-AI/GS-Governanca-IA-1S-2026</a></li>
+  </ul>
+
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forzy - Gêmeo Digital (Governança Visual)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            base: '#121212',
+                            card: '#1A1A1A',
+                            border: '#2A2A2A',
+                            tooltip: '#222222'
+                        },
+                        forzy: {
+                            orange: '#E65100', // Laranja escuro
+                            light: '#FF9800',
+                            glow: 'rgba(230, 81, 0, 0.3)'
+                        },
+                        alert: {
+                            red: '#FF1744', // Vermelho vivo brilhante
+                            dark: '#D50000',
+                            glow: 'rgba(255, 23, 68, 0.4)'
+                        },
+                        status: {
+                            green: '#00E676',
+                            greenDark: '#004D40'
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'ping-slow': 'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite',
+                    },
+                    boxShadow: {
+                        'glow-orange': '0 0 15px rgba(230, 81, 0, 0.5)',
+                        'glow-red': '0 0 25px rgba(255, 23, 68, 0.6), 0 0 10px rgba(255, 23, 68, 0.4)',
+                        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #121212;
+            color: #E0E0E0;
+            overflow: hidden; /* Evitar scroll para parecer um app desktop */
+        }
+        
+        .glass-panel {
+            background: rgba(26, 26, 26, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .factory-map {
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .pulsing-motor {
+            position: relative;
+        }
+        
+        .pulsing-motor::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 8px;
+            border: 2px solid #FF1744;
+            animation: pulse-ring 2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        /* Connector line from motor to tooltip */
+        .connector-line {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            width: 2px;
+            height: 30px;
+            background: linear-gradient(to bottom, #FF1744, transparent);
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col font-sans selection:bg-forzy-orange selection:text-white">
+
+    <!-- HEADER (Topo) -->
+    <header class="h-16 bg-dark-card border-b border-dark-border flex items-center justify-between px-6 z-20 shadow-md">
+        <!-- Logo Left -->
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded bg-gradient-to-br from-forzy-orange to-forzy-light flex items-center justify-center shadow-glow-orange text-white">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-white">FORZY <span class="text-xs font-normal text-gray-400 ml-1 uppercase tracking-widest border border-gray-600 rounded px-1">Twin Engine</span></h1>
+        </div>
+        
+        <!-- RBAC Dropdown Right -->
+        <div class="flex items-center">
+            <div class="bg-dark-base border border-dark-border rounded-lg px-4 py-2 flex items-center gap-3 cursor-pointer hover:border-gray-500 transition-colors">
+                <div class="w-2 h-2 rounded-full bg-status-green animate-pulse"></div>
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">Simular Perfil (RBAC)</span>
+                    <span class="text-sm text-white font-medium">Técnico de Operação (Operacional)</span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-gray-500 text-xs ml-2"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex overflow-hidden">
+        
+        <!-- SIDEBAR LEFT (Card do Ativo) -->
+        <aside class="w-80 bg-dark-card border-r border-dark-border flex flex-col z-10">
+            <div class="p-6 flex-1">
+                <!-- Header Card -->
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-white mb-1">Motor de Exaustão</h2>
+                    <p class="text-sm text-gray-400 mb-4"><i class="fa-solid fa-location-dot mr-1"></i> Planta Principal - Setor Sul</p>
+                    <span class="inline-block bg-forzy-orange text-white text-xs font-bold px-3 py-1 rounded-sm shadow-glow-orange tracking-wide">
+                        TAG: MOT-EX-01
+                    </span>
+                </div>
+
+                <!-- Separador -->
+                <div class="w-full h-px bg-dark-border mb-6 relative">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-dark-card px-2">
+                        <i class="fa-solid fa-microchip text-gray-500 text-sm"></i>
+                    </div>
+                </div>
+
+                <!-- Seção Telemetria -->
+                <div>
+                    <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4">Telemetria IoT em Tempo Real</h3>
+                    
+                    <ul class="space-y-4">
+                        <li class="flex justify-between items-center bg-dark-base p-3 rounded-lg border border-alert-red shadow-glow-red relative overflow-hidden">
+                            <!-- Efeito de fundo de alerta -->
+                            <div class="absolute inset-0 bg-alert-red opacity-10"></div>
+                            
+                            <span class="text-sm text-gray-300 relative z-10"><i class="fa-solid fa-wave-square mr-2 text-alert-red"></i>Vibração (RMS)</span>
+                            <span class="text-lg font-bold text-alert-red relative z-10 animate-pulse-fast">15 mm/s</span>
+                        </li>
+                        
+                        <li class="flex justify-between items-center bg-dark-base p-3 rounded-lg border border-dark-border">
+                            <span class="text-sm text-gray-300"><i class="fa-solid fa-temperature-half mr-2 text-gray-500"></i>Temperatura</span>
+                            <span class="text-md font-semibold text-white">85 &deg;C</span>
+                        </li>
+                        
+                        <li class="flex justify-between items-center bg-dark-base p-3 rounded-lg border border-dark-border">
+                            <span class="text-sm text-gray-300"><i class="fa-solid fa-wifi mr-2 text-status-green"></i>Conexão</span>
+                            <span class="text-sm font-semibold text-status-green">Estável</span>
+                        </li>
+                    </ul>
+
+                    <!-- Disclaimer Visual Governança -->
+                    <div class="mt-6 flex items-start gap-2 bg-[#161616] border border-[#222] p-3 rounded-md">
+                        <i class="fa-solid fa-circle-info text-gray-500 text-xs mt-0.5"></i>
+                        <p class="text-[11px] text-gray-500 italic leading-snug">
+                            <strong class="text-gray-400 font-semibold not-italic">Governança:</strong> D+0: Real-Time / Confiança Predial: 95% <br>
+                            Dado recebido via Edge Gateway GTW-02.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ações Rápidas Footer -->
+            <div class="p-4 border-t border-dark-border bg-[#141414]">
+                <button class="w-full py-2 bg-dark-border hover:bg-gray-700 text-white text-sm font-medium rounded transition-colors flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-contract text-gray-400"></i> Ver Contrato do Dado
+                </button>
+            </div>
+        </aside>
+
+        <!-- CENTER AREA (Gêmeo Digital) -->
+        <section class="flex-1 relative bg-[#0A0A0A] factory-map flex flex-col">
+            
+            <!-- Header Gêmeo Digital -->
+            <div class="absolute top-6 left-6 z-10">
+                <div class="glass-panel px-4 py-2 rounded-lg flex items-center gap-3">
+                    <i class="fa-solid fa-cubes text-gray-400"></i>
+                    <h2 class="text-sm font-semibold text-white tracking-wide uppercase">Gêmeo Digital - Mapeamento Espacial</h2>
+                </div>
+            </div>
+
+            <!-- Botões de Controle Planta -->
+            <div class="absolute top-6 right-6 z-10 flex flex-col gap-2">
+                <button class="w-10 h-10 glass-panel rounded flex items-center justify-center text-gray-400 hover:text-white transition-colors"><i class="fa-solid fa-plus"></i></button>
+                <button class="w-10 h-10 glass-panel rounded flex items-center justify-center text-gray-400 hover:text-white transition-colors"><i class="fa-solid fa-minus"></i></button>
+                <button class="w-10 h-10 glass-panel rounded flex items-center justify-center text-gray-400 hover:text-white transition-colors"><i class="fa-solid fa-compass"></i></button>
+            </div>
+
+            <!-- Container do Mapa (simulado) -->
+            <div class="flex-1 flex items-center justify-center p-12">
+                
+                <!-- Planta Baixa (Bloco) -->
+                <div class="w-full max-w-4xl h-[600px] border border-dark-border rounded-xl relative flex items-center justify-center overflow-visible" style="background: linear-gradient(135deg, #151515 0%, #0d0d0d 100%);">
+                    
+                    <!-- Bordas de "Alerta" na planta (efeito de heatmap da área) -->
+                    <div class="absolute inset-0 border border-alert-red rounded-xl opacity-30 shadow-[inset_0_0_100px_rgba(255,23,68,0.1)] pointer-events-none"></div>
+
+                    <!-- Representações de máquinas genéricas na planta (cinza) -->
+                    <div class="absolute top-20 left-20 w-32 h-24 border border-gray-700 bg-gray-800/30 rounded flex items-center justify-center text-gray-600 text-xs">MÁQUINA A</div>
+                    <div class="absolute bottom-32 right-32 w-40 h-32 border border-gray-700 bg-gray-800/30 rounded flex items-center justify-center text-gray-600 text-xs">ESTEIRA PRINCIPAL</div>
+                    
+                    <!-- O Motor em Alerta (Centro) -->
+                    <div class="relative z-20 mt-32">
+                        
+                        <!-- Tooltip / Justificativa (Acima do motor) -->
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-6 w-80 glass-panel bg-dark-tooltip border border-alert-red rounded-lg shadow-2xl p-4 flex flex-col gap-3 z-30">
+                            
+                            <!-- Header do Tooltip -->
+                            <div class="flex items-center gap-2 border-b border-gray-700 pb-2">
+                                <i class="fa-solid fa-triangle-exclamation text-alert-red animate-pulse"></i>
+                                <span class="text-xs font-bold text-alert-red uppercase tracking-wide">Alerta Crítico / Justificativa</span>
+                            </div>
+                            
+                            <!-- Mensagem Explicabilidade -->
+                            <p class="text-sm text-gray-200 font-medium leading-relaxed">
+                                Vibração atual (15 mm/s) excede o limite nominal WEG em <span class="text-alert-red font-bold">87%</span>.
+                            </p>
+                            
+                            <!-- Badges de Data Lineage -->
+                            <div class="flex items-center gap-2 pt-2">
+                                <div class="bg-status-greenDark border border-status-green text-status-green px-2 py-1 rounded text-[10px] font-bold uppercase flex items-center gap-1">
+                                    <i class="fa-solid fa-check text-[9px]"></i> Dado Validado por Humano
+                                </div>
+                                <div class="bg-gray-800 border border-gray-600 text-gray-400 px-2 py-1 rounded text-[10px] font-semibold uppercase flex items-center gap-1">
+                                    <i class="fa-solid fa-robot text-[9px]"></i> Cadastro IA
+                                </div>
+                            </div>
+                            
+                            <!-- Conector visual para o motor -->
+                            <div class="connector-line"></div>
+                        </div>
+
+                        <!-- Ícone do Motor (Pulso vermelho) -->
+                        <div class="pulsing-motor w-16 h-16 bg-alert-red rounded-lg shadow-glow-red flex items-center justify-center cursor-pointer border border-white/20 transition-transform hover:scale-110">
+                            <i class="fa-solid fa-fan text-white text-3xl animate-spin" style="animation-duration: 3s;"></i>
+                        </div>
+                        <div class="absolute top-full mt-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-bold text-alert-red bg-black/50 px-2 py-1 rounded border border-alert-red/30">
+                            MOT-EX-01
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <!-- Rodapé / Status Gêmeo -->
+            <div class="absolute bottom-0 inset-x-0 h-8 bg-black border-t border-dark-border flex items-center justify-between px-4 text-[10px] text-gray-500 uppercase tracking-widest z-10">
+                <div class="flex gap-4">
+                    <span>Engine: WebGL v2.1</span>
+                    <span>Latência: 12ms</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-status-green"></span>
+                    <span>Sync NTP Ativo</span>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+</body>
+</html>
