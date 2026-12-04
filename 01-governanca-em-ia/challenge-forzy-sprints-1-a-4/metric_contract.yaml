@@ -27,23 +27,23 @@ ownership:
   squad: "Grupo Big 5 - Squad DevData Forzy"
   data_product_owner:
     name: "Lucca Phelipe Masini"
-    rm: "564121"
+    rm: "[RM-REDACTED]"
     role: "Accountable (A) por comunicação de Error Budget e priorização"
   data_engineer:
     name: "Luiz Henrique Poss"
-    rm: "562177"
+    rm: "[RM-REDACTED]"
     role: "Responsible (R) pelo Pipeline Medallion e ingestão Edge GTW-02"
   data_scientist:
     name: "Igor Paixão Sarak"
-    rm: "563726"
+    rm: "[RM-REDACTED]"
     role: "Responsible (R) pela calibração de Baseline, ML e indexação RAG"
   quality_engineer:
     name: "Bernardo Braga Perobeli"
-    rm: "562468"
+    rm: "[RM-REDACTED]"
     role: "Responsible (R) pelos Quality Gates, Golden Dataset e Linter Semântico"
   devdata_coach:
     name: "Felipe Stefani Honorato"
-    rm: "563380"
+    rm: "[RM-REDACTED]"
     role: "Responsible (R) por observabilidade, CI/CD, ritos blameless e documentação viva"
 
 # ------------------------------------------------------------------------------
